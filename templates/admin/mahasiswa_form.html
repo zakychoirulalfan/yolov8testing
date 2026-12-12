@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  {% set mhs_data = mhs if (mhs is defined and mhs) else (mahasiswa if (mahasiswa is defined and mahasiswa) else (data if (data is defined and data) else (item if (item is defined and item) else (student if (student is defined and student) else none)))) %}
+  {% set is_edit = true if (mhs_data or (mode is defined and mode == 'edit') or (is_edit is defined and is_edit)) else false %}
+  <title>{{ 'Edit Data Mahasiswa' if is_edit else 'Tambahkan Data Mahasiswa' }} - RAYMOO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
+
+    /* Background Sidebar dengan pola diagonal Figma */
+    .sidebar-raymoo {
+      background-color: #06124A;
+      background-image: url("{{ url_for('static', filename='img/bg-sidebar.png') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Kapsul menu aktif sesuai Figma */
+    .menu-active-raymoo {
+      background: linear-gradient(90deg, #5876D8 0%, #3E58BA 100%);
+      box-shadow: 0 4px 14px rgba(68, 97, 204, 0.45);
+      border: 1px solid rgba(151, 175, 255, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased">
+
+  <div class="min-h-screen flex">
+
+    <!-- SIDEBAR KIRI -->
+    <aside id="sidebar" class="w-[255px] h-screen sticky top-0 shrink-0 sidebar-raymoo text-white flex flex-col justify-between px-5 py-5 transition-all duration-300">
+      <div>
+        <!-- Logo RAYMOO -->
+        <div class="flex justify-center mb-7">
+          <img src="{{ url_for('static', filename='img/logo-raymoo.svg') }}"
+               alt="Logo RAYMOO"
+               class="h-14 w-auto object-contain" />
+        </div>
+
+        <!-- Navigasi Menu -->
+        <nav class="space-y-2.5 text-[15px]">
+          <!-- Beranda -->
+          <a href="/admin/beranda"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+            <span>Beranda</span>
+          </a>
+
+          <!-- Data Mahasiswa (Aktif) -->
+          <a href="/admin/mahasiswa"
+             class="menu-active-raymoo flex items-center gap-3.5 px-4 py-3 rounded-xl font-semibold text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z" />
+            </svg>
+            <span>Data Mahasiswa</span>
+          </a>
+
+          <!-- Data Dosen -->
+          <a href="/admin/dosen"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a3 3 0 11-6 0 3 3 0 016 0zm-9 13a6 6 0 0112 0M19 14v2m0 4v.01M17.27 15l1.73 1m1.73 2l-1.73-1m1.73-2l-1.73 1m-1.73 2l1.73-1" />
+            </svg>
+            <span>Data Dosen</span>
+          </a>
+
+          <!-- Absensi -->
+          <a href="/admin/absensi"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Absensi</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Tombol Log out -->
+      <div class="pt-6">
+        <button type="button" onclick="openLogoutModal()"
+                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/95 hover:bg-white/10 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+          </svg>
+          <span>Log out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA KANAN (HEADER + KONTEN FORM MAHASISWA) -->
+    <div class="flex-1 min-w-0 flex flex-col bg-white">
+
+      <!-- HEADER BAR KREM -->
+      <header class="bg-[#FFF3D1] px-7 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <button id="toggleSidebar" type="button" aria-label="Buka atau tutup sidebar"
+                  class="p-1.5 rounded-lg text-slate-900 hover:bg-black/5 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <h1 class="text-xl sm:text-[22px] font-semibold text-slate-950 leading-tight">
+            {{ 'Edit Data Mahasiswa' if is_edit else 'Data Mahasiswa' }}
+          </h1>
+        </div>
+
+        <!-- Ikon Lonceng Notifikasi -->
+        <a href="/admin/notifikasi" aria-label="Notifikasi"
+           class="relative p-2 text-slate-900 hover:bg-black/5 rounded-full transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-red-600"></span>
+        </a>
+      </header>
+
+      <!-- KONTEN UTAMA 2 KOLOM SESUAI FIGMA -->
+      <main class="flex-1 px-7 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- KOLOM KIRI (8 KOLOM) -->
+          <div class="lg:col-span-8 space-y-5">
+
+            {% if is_edit %}
+            <!-- KARTU RINGKASAN MAHASISWA ATAS (KHUSUS MODE EDIT) -->
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_18px_rgba(0,0,0,0.06)] px-6 py-5 flex items-center justify-between gap-4">
+              <div class="grid grid-cols-[125px_1fr] sm:grid-cols-[145px_1fr] gap-y-2 text-xs sm:text-[13px] text-slate-900">
+                <span class="font-semibold">Nama Lengkap</span>
+                <span>: <span id="summaryNama">{{ mhs_data.nama if mhs_data and mhs_data.nama else '-' }}</span></span>
+
+                <span class="font-semibold">NIM</span>
+                <span>: <span id="summaryNim">{{ mhs_data.nim if mhs_data and mhs_data.nim else '-' }}</span></span>
+
+                <span class="font-semibold">Tingkat</span>
+                <span>: <span id="summaryTingkat">{{ mhs_data.tingkat if mhs_data and mhs_data.tingkat else '-' }}</span></span>
+
+                <span class="font-semibold">Program Studi</span>
+                <span>: <span id="summaryProdi">{{ mhs_data.prodi if mhs_data and mhs_data.prodi else '-' }}</span></span>
+              </div>
+
+              <!-- Kotak Foto Profil Ringkasan -->
+              <div class="w-[105px] h-[118px] rounded-xl border-2 border-dashed border-slate-300 bg-[#F8FAFC] flex items-center justify-center overflow-hidden shrink-0">
+                {% if mhs_data and mhs_data.foto_depan %}
+                <img id="summaryAvatarImg" src="{{ url_for('static', filename=mhs_data.foto_depan) }}" alt="Foto Mahasiswa" class="w-full h-full object-cover" />
+                {% else %}
+                <img id="summaryAvatarImg" src="" alt="Foto Mahasiswa" class="hidden w-full h-full object-cover" />
+                <img id="summaryAvatarSvg" src="{{ url_for('static', filename='img/avatar-depan.svg') }}" alt="Avatar Depan" class="w-full h-full object-contain p-1.5" />
+                {% endif %}
+              </div>
+            </section>
+            {% endif %}
+
+            <!-- KARTU FORM UTAMA -->
+            <form method="POST" enctype="multipart/form-data"
+                  class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_18px_rgba(0,0,0,0.06)] p-6">
+
+              <!-- Header Form + Tombol Back -->
+              <div class="flex items-center gap-3.5 mb-5">
+                <a href="/admin/mahasiswa" title="Kembali ke Data Mahasiswa"
+                   class="w-8 h-8 rounded-full bg-[#DCE5FB] hover:bg-[#C9D7FA] text-slate-900 inline-flex items-center justify-center transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                  </svg>
+                </a>
+                <h2 class="text-base sm:text-[17px] font-semibold text-slate-950">
+                  {{ 'Edit Data Mahasiswa' if is_edit else 'Tambahkan Data Mahasiswa' }}
+                </h2>
+              </div>
+
+              <!-- SUB-BOX 1: DATA PRIBADI -->
+              <div class="rounded-xl border border-slate-200/90 overflow-hidden mb-5">
+                <!-- Bar Judul Biru Muda -->
+                <div class="bg-[#E8EFFD] px-4 py-2.5 flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-[#9BB6F7] text-[#162B6E] inline-flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-3.33 0-6 1.79-6 4v1h12v-1c0-2.21-2.67-4-6-4Z" />
+                    </svg>
+                  </span>
+                  <span class="text-xs font-semibold text-slate-900">Data Pribadi</span>
+                </div>
+
+                <!-- Grid Input 2x2 -->
+                <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {% if is_edit %}
+                  <!-- MODE EDIT: Kiri Atas = Nama Lengkap -->
+                  <div>
+                    <label for="inputNama" class="block text-[11px] font-semibold text-slate-800 mb-1.5">
+                      Nama Lengkap
+                    </label>
+                    <div class="relative">
+                      <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z" />
+                        </svg>
+                      </span>
+                      <input type="text" id="inputNama" name="nama" required
+                             value="{{ mhs_data.nama if mhs_data and mhs_data.nama else '' }}"
+                             placeholder="Masukkan Nama Lengkap"
+                             class="w-full pl-9 pr-3.5 py-2 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5D8BFF] transition" />
+                    </div>
+                  </div>
+                  {% else %}
+                  <!-- MODE TAMBAH: Kiri Atas = NIM -->
+                  <div>
+                    <label for="inputNim" class="block text-[11px] font-semibold text-slate-800 mb-1.5">
+                      NIM
+                    </label>
+                    <div class="relative">
+                      <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z" />
+                        </svg>
+                      </span>
+                      <input type="text" id="inputNim" name="nim" required
+                             placeholder="Masukkan NIM"
+                             class="w-full pl-9 pr-3.5 py-2 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5D8BFF] transition" />
+                    </div>
+                  </div>
+                  {% endif %}
+
+                  <!-- Kanan Atas: Tingkat -->
+                  <div>
+                    <label for="inputTingkat" class="block text-[11px] font-semibold text-slate-800 mb-1.5">
+                      Tingkat
+                    </label>
+                    <div class="relative">
+                      <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z" />
+                        </svg>
+                      </span>
+                      <input type="text" id="inputTingkat" name="tingkat" list="tingkatList" required
+                             value="{{ mhs_data.tingkat if mhs_data and mhs_data.tingkat else '' }}"
+                             placeholder="Masukkan Angkatan"
+                             class="w-full pl-9 pr-3.5 py-2 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5D8BFF] transition" />
+                      <datalist id="tingkatList">
+                        <option value="Semester 1">
+                        <option value="Semester 3">
+                        <option value="Semester 5">
+                        <option value="Semester 7">
+                      </datalist>
+                    </div>
+                  </div>
+
+                  {% if is_edit %}
+                  <!-- MODE EDIT: Kiri Bawah = NIM -->
+                  <div>
+                    <label for="inputNim" class="block text-[11px] font-semibold text-slate-800 mb-1.5">
+                      NIM
+                    </label>
+                    <div class="relative">
+                      <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z" />
+                        </svg>
+                      </span>
+                      <input type="text" id="inputNim" name="nim" required
+                             value="{{ mhs_data.nim if mhs_data and mhs_data.nim else '' }}"
+                             placeholder="Masukkan NIM"
+                             class="w-full pl-9 pr-3.5 py-2 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5D8BFF] transition" />
+                    </div>
+                  </div>
+                  {% else %}
+                  <!-- MODE TAMBAH: Kiri Bawah = Nama Lengkap -->
+                  <div>
+                    <label for="inputNama" class="block text-[11px] font-semibold text-slate-800 mb-1.5">
+                      Nama Lengkap
+                    </label>
+                    <div class="relative">
+                      <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z" />
+                        </svg>
+                      </span>
+                      <input type="text" id="inputNama" name="nama" required
+                             placeholder="Masukkan Nama Lengkap"
+                             class="w-full pl-9 pr-3.5 py-2 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5D8BFF] transition" />
+                    </div>
+                  </div>
+                  {% endif %}
+
+                  <!-- Kanan Bawah: Program Studi -->
+                  <div>
+                    <label for="inputProdi" class="block text-[11px] font-semibold text-slate-800 mb-1.5">
+                      Program Studi
+                    </label>
+                    <div class="relative">
+                      <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z" />
+                        </svg>
+                      </span>
+                      <input type="text" id="inputProdi" name="prodi" list="prodiList" required
+                             value="{{ mhs_data.prodi if mhs_data and mhs_data.prodi else '' }}"
+                             placeholder="Masukkan Program Studi"
+                             class="w-full pl-9 pr-3.5 py-2 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5D8BFF] transition" />
+                      <datalist id="prodiList">
+                        <option value="RPL">
+                        <option value="Statistika">
+                        <option value="MR">
+                        <option value="Sains Aktuaria">
+                      </datalist>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SUB-BOX 2: FOTO PENGGUNA -->
+              <div class="rounded-xl border border-slate-200/90 overflow-hidden">
+                <!-- Bar Judul Biru Muda -->
+                <div class="bg-[#E8EFFD] px-4 py-2.5 flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-[#9BB6F7] text-[#162B6E] inline-flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </span>
+                  <span class="text-xs font-semibold text-slate-900">Foto Pengguna</span>
+                </div>
+
+                <!-- 3 Kotak Unggah Foto -->
+                <div class="p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+                  <!-- 1. Foto Tampak Depan -->
+                  <div>
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="w-6 h-6 rounded-md bg-[#9BB6F7] inline-flex items-center justify-center overflow-hidden shrink-0 p-0.5">
+                        <img src="{{ url_for('static', filename='img/avatar-depan.svg') }}" alt="" class="w-full h-full object-contain" />
+                      </span>
+                      <span class="text-[11px] font-semibold text-slate-800">Foto Tampak Depan</span>
+                    </div>
+
+                    <label for="fotoDepanInput"
+                           class="h-28 rounded-xl border-2 border-dashed border-slate-300 hover:border-[#5D8BFF] bg-[#FAFBFF] hover:bg-[#F2F6FF] flex flex-col items-center justify-center text-center px-3 cursor-pointer transition">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-[#5D8BFF] mb-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                      </svg>
+                      <span id="labelDepan" class="text-[10px] text-[#5D8BFF] font-medium truncate max-w-full">
+                        klik untuk mengunggah foto
+                      </span>
+                    </label>
+                    <input type="file" id="fotoDepanInput" name="foto_depan" accept="image/png, image/jpeg" class="hidden"
+                           onchange="handlePhotoPreview(this, 'newPreviewDepan', 'newSvgDepan', 'labelDepan', true)" />
+                  </div>
+
+                  <!-- 2. Foto Tampak Kiri -->
+                  <div>
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="w-6 h-6 rounded-md bg-[#9BB6F7] inline-flex items-center justify-center overflow-hidden shrink-0 p-0.5">
+                        <img src="{{ url_for('static', filename='img/avatar-kiri.svg') }}" alt="" class="w-full h-full object-contain" />
+                      </span>
+                      <span class="text-[11px] font-semibold text-slate-800">Foto Tampak Kiri</span>
+                    </div>
+
+                    <label for="fotoKiriInput"
+                           class="h-28 rounded-xl border-2 border-dashed border-slate-300 hover:border-[#5D8BFF] bg-[#FAFBFF] hover:bg-[#F2F6FF] flex flex-col items-center justify-center text-center px-3 cursor-pointer transition">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-[#5D8BFF] mb-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                      </svg>
+                      <span id="labelKiri" class="text-[10px] text-[#5D8BFF] font-medium truncate max-w-full">
+                        klik untuk mengunggah foto
+                      </span>
+                    </label>
+                    <input type="file" id="fotoKiriInput" name="foto_kiri" accept="image/png, image/jpeg" class="hidden"
+                           onchange="handlePhotoPreview(this, 'newPreviewKiri', 'newSvgKiri', 'labelKiri', false)" />
+                  </div>
+
+                  <!-- 3. Foto Tampak Kanan -->
+                  <div>
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="w-6 h-6 rounded-md bg-[#9BB6F7] inline-flex items-center justify-center overflow-hidden shrink-0 p-0.5">
+                        <img src="{{ url_for('static', filename='img/avatar-kanan.svg') }}" alt="" class="w-full h-full object-contain" />
+                      </span>
+                      <span class="text-[11px] font-semibold text-slate-800">Foto Tampak Kanan</span>
+                    </div>
+
+                    <label for="fotoKananInput"
+                           class="h-28 rounded-xl border-2 border-dashed border-slate-300 hover:border-[#5D8BFF] bg-[#FAFBFF] hover:bg-[#F2F6FF] flex flex-col items-center justify-center text-center px-3 cursor-pointer transition">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-[#5D8BFF] mb-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                      </svg>
+                      <span id="labelKanan" class="text-[10px] text-[#5D8BFF] font-medium truncate max-w-full">
+                        klik untuk mengunggah foto
+                      </span>
+                    </label>
+                    <input type="file" id="fotoKananInput" name="foto_kanan" accept="image/png, image/jpeg" class="hidden"
+                           onchange="handlePhotoPreview(this, 'newPreviewKanan', 'newSvgKanan', 'labelKanan', false)" />
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- TOMBOL BATAL & SIMPAN KANAN BAWAH -->
+              <div class="mt-6 flex items-center justify-end gap-3 text-xs">
+                <a href="/admin/mahasiswa"
+                   class="min-w-[105px] px-6 py-2 rounded-xl bg-white hover:bg-slate-50 border border-[#5D8BFF] text-[#5D8BFF] font-medium transition inline-flex items-center justify-center">
+                  Batal
+                </a>
+                <button type="submit"
+                        class="min-w-[105px] px-6 py-2 rounded-xl bg-[#5D8BFF] hover:bg-[#4A7AFF] border-2 border-[#E0EBFE] text-white font-semibold shadow-sm transition cursor-pointer">
+                  Simpan
+                </button>
+              </div>
+
+            </form>
+          </div>
+
+          <!-- KOLOM KANAN (4 KOLOM) -->
+          <aside class="lg:col-span-4 space-y-5">
+
+            <!-- KARTU KANAN 1: KETENTUAN FOTO (TAMPIL DI TAMBAH & EDIT) -->
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_18px_rgba(0,0,0,0.06)] p-4">
+              <div class="rounded-xl bg-[#F4F7FE] border border-[#C7D7FA] p-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-[#9BB6F7] text-white text-xs font-bold inline-flex items-center justify-center shrink-0">
+                    i
+                  </span>
+                  <h3 class="text-xs font-bold text-[#2B59E3]">Ketentuan Foto</h3>
+                </div>
+                <ul class="mt-3 space-y-2 text-[11px] font-medium text-[#2B59E3] list-disc pl-6">
+                  <li>Pastikan wajah jelas</li>
+                  <li>Latar belakang polos</li>
+                  <li>Format JPG/PNG</li>
+                </ul>
+              </div>
+            </section>
+
+            {% if is_edit %}
+            <!-- MODE EDIT: KARTU KANAN 2 (PREVIEW FOTO LAMA) + KARTU KANAN 3 (FOTO TERBARU) -->
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_18px_rgba(0,0,0,0.06)] p-5">
+              <div class="flex items-center gap-2.5 mb-4">
+                <span class="w-6 h-6 rounded-full bg-[#9BB6F7] text-[#162B6E] inline-flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </span>
+                <h3 class="text-xs font-bold text-[#1E3A8A]">Preview Foto</h3>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="aspect-square rounded-xl border-2 border-dashed border-slate-300 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                  {% if mhs_data and mhs_data.foto_depan %}
+                  <img src="{{ url_for('static', filename=mhs_data.foto_depan) }}" alt="Depan" class="w-full h-full object-cover" />
+                  {% else %}
+                  <img src="{{ url_for('static', filename='img/avatar-depan.svg') }}" alt="Depan" class="w-full h-full object-contain p-1.5" />
+                  {% endif %}
+                </div>
+
+                <div class="aspect-square rounded-xl border-2 border-dashed border-slate-300 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                  {% if mhs_data and mhs_data.foto_kiri %}
+                  <img src="{{ url_for('static', filename=mhs_data.foto_kiri) }}" alt="Kiri" class="w-full h-full object-cover" />
+                  {% else %}
+                  <img src="{{ url_for('static', filename='img/avatar-kiri.svg') }}" alt="Kiri" class="w-full h-full object-contain p-1.5" />
+                  {% endif %}
+                </div>
+
+                <div class="aspect-square rounded-xl border-2 border-dashed border-slate-300 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                  {% if mhs_data and mhs_data.foto_kanan %}
+                  <img src="{{ url_for('static', filename=mhs_data.foto_kanan) }}" alt="Kanan" class="w-full h-full object-cover" />
+                  {% else %}
+                  <img src="{{ url_for('static', filename='img/avatar-kanan.svg') }}" alt="Kanan" class="w-full h-full object-contain p-1.5" />
+                  {% endif %}
+                </div>
+              </div>
+            </section>
+
+            <!-- KARTU KANAN 3: FOTO TERBARU -->
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_18px_rgba(0,0,0,0.06)] p-5">
+              <div class="flex items-center gap-2.5 mb-4">
+                <span class="w-6 h-6 rounded-full bg-[#9BB6F7] text-[#162B6E] inline-flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </span>
+                <h3 class="text-xs font-bold text-[#1E3A8A]">Foto Terbaru</h3>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="aspect-square rounded-xl border-2 border-dashed border-slate-300 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                  <img id="newPreviewDepan" src="" alt="Preview Depan" class="hidden w-full h-full object-cover" />
+                  <img id="newSvgDepan" src="{{ url_for('static', filename='img/avatar-depan.svg') }}" alt="Depan" class="w-full h-full object-contain p-1.5" />
+                </div>
+
+                <div class="aspect-square rounded-xl border-2 border-dashed border-slate-300 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                  <img id="newPreviewKiri" src="" alt="Preview Kiri" class="hidden w-full h-full object-cover" />
+                  <img id="newSvgKiri" src="{{ url_for('static', filename='img/avatar-kiri.svg') }}" alt="Kiri" class="w-full h-full object-contain p-1.5" />
+                </div>
+
+                <div class="aspect-square rounded-xl border-2 border-dashed border-slate-300 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                  <img id="newPreviewKanan" src="" alt="Preview Kanan" class="hidden w-full h-full object-cover" />
+                  <img id="newSvgKanan" src="{{ url_for('static', filename='img/avatar-kanan.svg') }}" alt="Kanan" class="w-full h-full object-contain p-1.5" />
+                </div>
+              </div>
+
+              <!-- Catatan Kelancaran Absensi (Ikon Mata) -->
+              <div class="mt-4 rounded-xl bg-[#F4F7FE] border border-[#C7D7FA] px-3.5 py-3 flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-[#9BB6F7] text-[#162B6E] inline-flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </span>
+                <p class="text-[10px] font-medium text-[#2B59E3] leading-snug">
+                  Pastikan foto sesuai dengan posisi dan identitas pengguna untuk kelancaran absensi
+                </p>
+              </div>
+            </section>
+
+            {% else %}
+            <!-- MODE TAMBAH: KARTU KANAN 2 (PREVIEW FOTO + CATATAN BOHLAM) -->
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_18px_rgba(0,0,0,0.06)] p-5">
+              <div class="flex items-center gap-2.5 mb-4">
+                <span class="w-6 h-6 rounded-full bg-[#9BB6F7] text-[#162B6E] inline-flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </span>
+                <h3 class="text-xs font-bold text-[#1E3A8A]">Preview Foto</h3>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="aspect-square rounded-xl border-2 border-dashed border-slate-300 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                  <img id="newPreviewDepan" src="" alt="Preview Depan" class="hidden w-full h-full object-cover" />
+                  <img id="newSvgDepan" src="{{ url_for('static', filename='img/avatar-depan.svg') }}" alt="Depan" class="w-full h-full object-contain p-1.5" />
+                </div>
+
+                <div class="aspect-square rounded-xl border-2 border-dashed border-slate-300 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                  <img id="newPreviewKiri" src="" alt="Preview Kiri" class="hidden w-full h-full object-cover" />
+                  <img id="newSvgKiri" src="{{ url_for('static', filename='img/avatar-kiri.svg') }}" alt="Kiri" class="w-full h-full object-contain p-1.5" />
+                </div>
+
+                <div class="aspect-square rounded-xl border-2 border-dashed border-slate-300 bg-[#F8FAFC] flex items-center justify-center overflow-hidden">
+                  <img id="newPreviewKanan" src="" alt="Preview Kanan" class="hidden w-full h-full object-cover" />
+                  <img id="newSvgKanan" src="{{ url_for('static', filename='img/avatar-kanan.svg') }}" alt="Kanan" class="w-full h-full object-contain p-1.5" />
+                </div>
+              </div>
+
+              <!-- Catatan Kelancaran Absensi (Ikon Lampu Bohlam) -->
+              <div class="mt-4 rounded-xl bg-[#F4F7FE] border border-[#C7D7FA] px-3.5 py-3 flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-[#9BB6F7] text-[#162B6E] inline-flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                </span>
+                <p class="text-[10px] font-medium text-[#2B59E3] leading-snug">
+                  Pastikan foto sesuai dengan posisi dan identitas pengguna untuk kelancaran absensi
+                </p>
+              </div>
+            </section>
+            {% endif %}
+
+          </aside>
+
+        </div>
+      </main>
+    </div>
+
+  </div>
+
+  <!-- MODAL KONFIRMASI LOGOUT -->
+  <div id="logoutModal"
+       onclick="if (event.target === this) closeLogoutModal()"
+       class="fixed inset-0 z-50 hidden bg-black/45 flex items-center justify-center p-4">
+    <div class="bg-[#E2E6F0] rounded-[22px] w-full max-w-[360px] px-7 py-6 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-[#B8C2DA] text-center">
+      <div class="w-12 h-12 rounded-full bg-[#5D8BFF] text-white mx-auto flex items-center justify-center mb-3.5">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+        </svg>
+      </div>
+      <h3 class="text-[17px] font-semibold text-black tracking-tight">
+        Konfirmasi Logout
+      </h3>
+      <p class="text-[11px] text-[#6B7280] mt-1.5 leading-relaxed">
+        Apakah Anda yakin ingin logout dari akun Anda?, Anda perlu login kembali untuk mengakses sistem
+      </p>
+      <div class="mt-5 flex items-center justify-center gap-3 text-xs">
+        <button type="button" onclick="closeLogoutModal()"
+                class="min-w-[105px] px-5 py-2.5 rounded-xl bg-[#ECEEF2] hover:bg-white border border-[#5D8BFF] text-black font-medium transition cursor-pointer">
+          Batal
+        </button>
+        <a href="{{ url_for('login', logout=1) }}"
+           class="min-w-[105px] px-5 py-2.5 rounded-xl bg-[#5D8BFF] hover:bg-[#4A7AFF] text-white font-medium shadow-[0_4px_10px_rgba(93,139,255,0.4)] transition inline-flex items-center justify-center">
+          Ya
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Toggle Sidebar
+    const toggleBtn = document.getElementById('toggleSidebar');
+    const sidebar = document.getElementById('sidebar');
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('hidden');
+    });
+
+    // Live Update Kartu Ringkasan Atas saat Input Diketik (Mode Edit)
+    function bindSummary(inputId, summaryId) {
+      const inputEl = document.getElementById(inputId);
+      const summaryEl = document.getElementById(summaryId);
+      if (!inputEl || !summaryEl) return;
+      inputEl.addEventListener('input', () => {
+        summaryEl.textContent = inputEl.value.trim() || '-';
+      });
+    }
+
+    bindSummary('inputNama', 'summaryNama');
+    bindSummary('inputNim', 'summaryNim');
+    bindSummary('inputTingkat', 'summaryTingkat');
+    bindSummary('inputProdi', 'summaryProdi');
+
+    // Live Preview Foto saat File Dipilih
+    function handlePhotoPreview(input, previewImgId, placeholderSvgId, labelId, isFront) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const labelEl = document.getElementById(labelId);
+      if (labelEl) labelEl.textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const imgEl = document.getElementById(previewImgId);
+        const svgEl = document.getElementById(placeholderSvgId);
+        if (imgEl) {
+          imgEl.src = e.target.result;
+          imgEl.classList.remove('hidden');
+        }
+        if (svgEl) svgEl.classList.add('hidden');
+
+        if (isFront) {
+          const sumImg = document.getElementById('summaryAvatarImg');
+          const sumSvg = document.getElementById('summaryAvatarSvg');
+          if (sumImg) {
+            sumImg.src = e.target.result;
+            sumImg.classList.remove('hidden');
+          }
+          if (sumSvg) sumSvg.classList.add('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Modal Konfirmasi Logout
+    function openLogoutModal() {
+      document.getElementById('logoutModal').classList.remove('hidden');
+    }
+
+    function closeLogoutModal() {
+      document.getElementById('logoutModal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLogoutModal();
+    });
+  </script>
+
+</body>
+</html>
