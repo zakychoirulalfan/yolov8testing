@@ -15,8 +15,8 @@ def inisialisasi_database(folder_dataset="data_wajah"):
     print(" SETUP STRUKTUR DATABASE POSTGRESQL (6 TABEL SKEMA RESMI)")
     print("=" * 68)
 
-    # 1. Uji koneksi ke PostgreSQL
-    terhubung, pesan_koneksi = test_connection()
+    # 1. Uji koneksi ke PostgreSQL (diperbaiki menjadi 3 nilai unpack)
+    terhubung, pesan_koneksi, _ = test_connection()
     if not terhubung:
         print(f"\n[ERROR] Gagal terhubung ke database PostgreSQL!")
         print(f"Detail: {pesan_koneksi}")
