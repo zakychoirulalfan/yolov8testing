@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beranda - GRAYMOO Absensi Dosen</title>
+  <link rel="stylesheet" href="/dosen/beranda.css" />
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <!-- Logo GRAYMOO -->
+      <a href="/dosen/beranda" class="sidebar-brand">
+        <svg class="brand-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 15V8H15" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M33 8H40V15" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M8 33V40H15" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M33 40H40V33" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M32 18.5C30.3 15.8 27.3 14 23.8 14C18.4 14 14 18.5 14 24C14 29.5 18.4 34 23.8 34C28.7 34 32.8 30.4 33.5 25.6H24.5V22H37V24.5C37 31.8 31.2 37.5 23.8 37.5C16.3 37.5 10.5 31.5 10.5 24C10.5 16.5 16.3 10.5 23.8 10.5C28.8 10.5 33.1 13.1 35.3 17L32 18.5Z" fill="white"/>
+        </svg>
+        <span class="brand-text">RAYMOO</span>
+      </a>
+
+      <!-- Menu Navigasi -->
+      <ul class="sidebar-menu">
+        <li>
+          <a href="/dosen/beranda" class="nav-link active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="nav-label">Beranda</span>
+          </a>
+        </li>
+        <li>
+          <a href="/dosen/data_mahasiswa" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke-linecap="round"/>
+            </svg>
+            <span class="nav-label">Data Mahasiswa</span>
+          </a>
+        </li>
+        <li>
+          <a href="/dosen/absensi" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <rect x="3" y="4" width="18" height="17" rx="2"/>
+              <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/>
+            </svg>
+            <span class="nav-label">Absensi</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Footer Log Out -->
+    <div class="sidebar-footer">
+      <a href="/login" class="nav-link" onclick="handleLogout(event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="16 17 21 12 16 7" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="21" y1="12" x2="9" y2="12" stroke-linecap="round"/>
+        </svg>
+        <span class="nav-label">Log out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN CONTENT (TINGKAT 1: BERANDA) ================= -->
+  <main class="main-wrapper">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="menu-toggle" id="toggleSidebar" aria-label="Toggle Menu">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="3" y1="6" x2="21" y2="6" stroke-linecap="round"/>
+          <line x1="3" y1="12" x2="21" y2="12" stroke-linecap="round"/>
+          <line x1="3" y1="18" x2="21" y2="18" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="page-header-text">
+        <h1>Selamat Datang, Dosen!</h1>
+        <p>Pantau dan kelola absensi dengan mudah</p>
+      </div>
+    </header>
+
+    <!-- 4 Kartu Ringkasan Statistik -->
+    <section class="stats-grid-4">
+      <!-- Kartu 1 -->
+      <div class="stat-card grey">
+        <div class="stat-top">
+          <div class="stat-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+          </div>
+          <span class="stat-title">Total Mahasiswa</span>
+        </div>
+        <div class="stat-value-wrap">
+          <div class="stat-value">{{ stats.total_mahasiswa if stats is defined else 45 }}</div>
+          <div class="stat-trend">↑ 3 dari kemarin</div>
+        </div>
+      </div>
+
+      <!-- Kartu 2 -->
+      <div class="stat-card white">
+        <div class="stat-top">
+          <div class="stat-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="stat-title">Hadir Hari Ini</span>
+        </div>
+        <div class="stat-value-wrap">
+          <div class="stat-value">{{ stats.hadir if stats is defined else 38 }}</div>
+          <div class="stat-trend">↑ 5 dari kemarin</div>
+        </div>
+      </div>
+
+      <!-- Kartu 3 -->
+      <div class="stat-card grey">
+        <div class="stat-top">
+          <div class="stat-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"/>
+              <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="stat-title">Tidak Hadir Hari ini</span>
+        </div>
+        <div class="stat-value-wrap">
+          <div class="stat-value">{{ stats.tidak_hadir if stats is defined else 2 }}</div>
+          <div class="stat-trend">↓ 1 dari kemarin</div>
+        </div>
+      </div>
+
+      <!-- Kartu 4 -->
+      <div class="stat-card white">
+        <div class="stat-top">
+          <div class="stat-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12 7 12 12 15 14" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="stat-title">Waktu Absensi</span>
+        </div>
+        <div class="stat-value-wrap">
+          <div class="stat-value">
+            <span id="displayDurasi">15</span>
+            <span class="stat-unit">Menit</span>
+          </div>
+          <div class="stat-trend faint" id="displaySubJam">-12:00</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bar Tanggal & Jam -->
+    <section class="datetime-bar">
+      <div class="datetime-pill date-select">
+        <span id="tanggalHariIni">Jum'at, 06 November 2026</span>
+        <span class="chevron-right">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+      <div class="datetime-pill clock-box" id="jamSekarang">
+        10.00 WIB
+      </div>
+    </section>
+
+    <!-- Form Pengaturan Sesi Absensi -->
+    <form id="formSesiAbsensi">
+      <div class="form-card">
+        <!-- Baris 1: Tingkatan & Kelas -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="tingkatan" class="form-label">Tingkatan</label>
+            <div class="select-wrapper">
+              <select id="tingkatan" class="form-select" required>
+                <option value="" disabled selected>Pilih Tingkatan</option>
+                <option value="Tingkat 1 (Semester 1)">Tingkat 1 ( Semester 1 )</option>
+                <option value="Tingkat 2 (Semester 3)">Tingkat 2 ( Semester 3 )</option>
+                <option value="Tingkat 3 (Semester 5)">Tingkat 3 ( Semester 5 )</option>
+                <option value="Tingkat 4 (Semester 7)">Tingkat 4 ( Semester 7 )</option>
+              </select>
+              <span class="select-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="kelas" class="form-label" aria-label="Kelas">&nbsp;</label>
+            <div class="select-wrapper">
+              <select id="kelas" class="form-select">
+                <option value="-" selected>-</option>
+                <option value="Kelas A">Kelas A</option>
+                <option value="Kelas B">Kelas B</option>
+                <option value="Kelas C">Kelas C</option>
+              </select>
+              <span class="select-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris 2: Nama Mata Kuliah -->
+        <div class="form-group full-width">
+          <label for="mataKuliah" class="form-label">Nama Mata Kuliah</label>
+          <div class="select-wrapper">
+            <select id="mataKuliah" class="form-select" required>
+              <option value="" disabled selected>Pilih Mata Kuliah</option>
+              <option value="Machine Learning">Machine Learning</option>
+              <option value="Rekayasa Perangkat Lunak">Rekayasa Perangkat Lunak</option>
+              <option value="Pemrograman Web">Pemrograman Web</option>
+              <option value="Statistika Terapan">Statistika Terapan</option>
+            </select>
+            <span class="select-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <!-- Baris 3: Jadwal Mata Kuliah & Waktu Absensi -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="jadwalKuliah" class="form-label">Jadwal Mata Kuliah</label>
+            <div class="select-wrapper">
+              <select id="jadwalKuliah" class="form-select" required>
+                <option value="" disabled selected>Pilih Jadwal Mata Kuliah</option>
+                <option value="10.30-13.00">10.30-13.00</option>
+                <option value="11.00-13.30">11.00-13.30</option>
+                <option value="11.30-14.00">11.30-14.00</option>
+              </select>
+              <span class="select-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="waktuAbsensi" class="form-label">Waktu Absensi</label>
+            <div class="select-wrapper">
+              <select id="waktuAbsensi" class="form-select" required>
+                <option value="" disabled selected>Pilih Waktu Absensi</option>
+                <option value="5">5 Menit</option>
+                <option value="10">10 Menit</option>
+                <option value="15">15 Menit</option>
+              </select>
+              <span class="select-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris 4: Ruang Kelas -->
+        <div class="form-group last-row">
+          <label for="ruangKelas" class="form-label">Ruang Kelas</label>
+          <div class="select-wrapper">
+            <select id="ruangKelas" class="form-select" required>
+              <option value="" disabled selected>Pilih Ruang Kelas</option>
+              <option value="Ruang 1">Ruang 1</option>
+              <option value="Ruang 2">Ruang 2</option>
+              <option value="Ruang 3">Ruang 3</option>
+              <option value="Ruang 4">Ruang 4</option>
+            </select>
+            <span class="select-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Simpan -->
+      <div class="form-actions">
+        <button type="submit" class="btn-primary-dark">SIMPAN</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Toast Konfirmasi -->
+  <div class="toast-notification" id="toastMsg">
+    <span>✓</span>
+    <span id="toastText">Pengaturan sesi absensi berhasil disimpan!</span>
+  </div>
+
+  <script>
+    // Toggle Sidebar
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('toggleSidebar');
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+    });
+
+    // Simpan Pengaturan Absensi & Update Kartu Waktu Absensi
+    const form = document.getElementById('formSesiAbsensi');
+    const displayDurasi = document.getElementById('displayDurasi');
+    const toastMsg = document.getElementById('toastMsg');
+    const toastText = document.getElementById('toastText');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const matkul = document.getElementById('mataKuliah').value;
+      const durasi = document.getElementById('waktuAbsensi').value;
+      const ruang = document.getElementById('ruangKelas').value;
+
+      if (durasi) {
+        displayDurasi.textContent = durasi;
+      }
+
+      toastText.textContent = `Sesi ${matkul} (${ruang}) dibuka selama ${durasi} menit.`;
+      toastMsg.classList.add('show');
+      setTimeout(() => {
+        toastMsg.classList.remove('show');
+      }, 3500);
+    });
+
+    function handleLogout(e) {
+      e.preventDefault();
+      if (confirm('Apakah Anda yakin ingin keluar dari akun Dosen?')) {
+        window.location.href = '/login';
+      }
+    }
+  </script>
+</body>
+</html>

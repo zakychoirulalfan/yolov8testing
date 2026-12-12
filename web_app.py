@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, send_from_directory
 
 app = Flask(__name__)
 
@@ -196,6 +196,22 @@ def dosen_beranda():
     }
     return render_template('dosen/beranda.html', active_page='beranda', stats=stats)
 
+@app.route('/dosen/beranda.css')
+def dosen_css():
+    return send_from_directory('templates/dosen', 'beranda.css')
+
+@app.route('/dosen/data_mahasiswa')
+def dosen_data_mahasiswa():
+    return render_template('dosen/data_mahasiswa.html', active_page='data_mahasiswa')
+
+@app.route('/dosen/detail_data_mahasiswa')
+def dosen_detail_mahasiswa():
+    return render_template('dosen/detail_data_mahasiswa.html', active_page='data_mahasiswa')
+
+@app.route('/dosen/absensi')
+def dosen_absensi():
+    return render_template('dosen/absensi.html', active_page='absensi')
+
 DUMMY_JADWAL_DOSEN = [
     {'hari': 'Senin', 'waktu': '08.00 - 10.30', 'matkul': 'Perancangan Basis Data', 'semester': '3', 'ruang': 'Lab. 1'},
     {'hari': 'Rabu', 'waktu': '10.30 - 13.00', 'matkul': 'Machine Learning', 'semester': '5', 'ruang': 'Ruang 2'},
@@ -217,8 +233,8 @@ def dosen_jadwal():
 def dosen_mahasiswa():
     return render_template('dosen/mahasiswa_list.html', active_page='mahasiswa', daftar_mahasiswa=DUMMY_MAHASISWA)
 
-@app.route('/dosen/absensi')
-def dosen_absensi():
+@app.route('/dosen/absensi_list')
+def dosen_absensi_list():
     return render_template('dosen/absensi_list.html', active_page='absensi', daftar_absensi=DUMMY_ABSENSI_DOSEN)
 
 @app.route('/kamera/live')
