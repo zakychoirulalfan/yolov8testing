@@ -1,5 +1,5 @@
 """
-Pusat Koneksi dan Operasi Database PostgreSQL Resmi
+Pusat Koneksi dan Operasi Database PostgreSQL Resmi (Versi 5 Tabel)
 Sistem Absensi Mahasiswa Berbasis YOLOv11 & InsightFace
 
 Fungsi Standar yang Disediakan:
@@ -89,8 +89,6 @@ def generate_short_id(prefix="AB"):
     """
     Membuat ID unik acak dengan panjang maksimal 11 karakter
     untuk memenuhi tipe VARCHAR(11) pada Primary Key tabel resmi.
-    Format: 2 huruf kapital prefix + 9 karakter heksadesimal acak = 11 karakter.
-    Contoh: 'DW8A1F3C90D' atau 'AB123456789'
     """
     clean_prefix = prefix[:2].upper()
     random_hex = uuid.uuid4().hex[:9].upper()
@@ -99,9 +97,8 @@ def generate_short_id(prefix="AB"):
 
 def create_tables(drop_existing=False):
     """
-    Membuat 6 tabel resmi PostgreSQL jika belum ada,
+    Membuat 5 tabel resmi PostgreSQL jika belum ada,
     sesuai urutan Foreign Key untuk menjaga integritas relasi.
-    ATURAN: Tidak melakukan DROP TABLE tanpa izin tertulis demi menjaga data lama.
     """
     if drop_existing:
         raise PermissionError("Operasi DROP TABLE dilarang untuk menjaga keamanan data yang ada!")
@@ -110,13 +107,15 @@ def create_tables(drop_existing=False):
     try:
         with conn:
             with conn.cursor() as cursor:
-                # 1. Tabel Master Mahasiswa
+                # 1. Tabel Master Mahasiswa & Data Wajah (Konsolidasi)
                 cursor.execute("""
                     CREATE TABLE IF NOT EXISTS t_mahasiswa (
                         nim VARCHAR(11) PRIMARY KEY,
                         nama VARCHAR(255),
                         tingkat VARCHAR(255),
-                        program_studi VARCHAR(255)
+                        program_studi VARCHAR(255),
+                        referensi_foto BYTEA,
+                        face_embedding BYTEA
                     );
                 """)
 
@@ -176,22 +175,10 @@ def create_tables(drop_existing=False):
                     );
                 """)
 
-                # 6. Tabel Data Wajah (FK ke t_mahasiswa)
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS t_datawajah (
-                        id_datawajah VARCHAR(11) PRIMARY KEY,
-                        nim VARCHAR(11),
-                        referensi_foto BYTEA,
-                        face_embedding BYTEA,
-                        FOREIGN KEY (nim) REFERENCES t_mahasiswa(nim)
-                    );
-                """)
-
                 # Indeks pencarian
-                cursor.execute("CREATE INDEX IF NOT EXISTS idx_datawajah_nim ON t_datawajah(nim);")
                 cursor.execute("CREATE INDEX IF NOT EXISTS idx_absensi_nim_tgl ON t_absensi(nim, tanggal);")
 
-        return True, "Enam tabel skema resmi PostgreSQL telah diverifikasi dan siap digunakan."
+        return True, "Lima tabel skema resmi PostgreSQL telah diverifikasi dan siap digunakan."
     finally:
         close_connection(conn)
 
@@ -229,50 +216,52 @@ def get_mahasiswa(nim=None):
 
 def save_face_data(nim, foto_bytes, embedding_array, id_datawajah=None, cek_duplikat_foto=True):
     """
-    Menyimpan satu foto dan satu embedding individual ke t_datawajah (SATU FOTO = SATU EMBEDDING = SATU BARIS).
+    Menyimpan/memperbarui foto dan embedding langsung ke baris t_mahasiswa (skema 5 tabel).
+    Tetap mengembalikan tuple (bool, str, str) agar kompatibel dengan registrasi_wajah.py.
     """
-    if not id_datawajah:
-        id_datawajah = generate_short_id(prefix="DW")
-
     embedding_bytes = embedding_array.astype(np.float32).tobytes()
 
     conn = get_connection()
     try:
         with conn:
             with conn.cursor() as cur:
-                cur.execute("SELECT 1 FROM t_mahasiswa WHERE nim = %s;", (nim,))
-                if not cur.fetchone():
+                cur.execute("""
+                    SELECT referensi_foto 
+                    FROM t_mahasiswa 
+                    WHERE nim = %s;
+                """, (nim,))
+                row = cur.fetchone()
+                if not row:
                     raise ValueError(f"NIM {nim} belum terdaftar di t_mahasiswa!")
 
-                if cek_duplikat_foto and foto_bytes:
+                existing_foto = row[0]
+                if cek_duplikat_foto and foto_bytes and existing_foto:
                     cur.execute("""
-                        SELECT id_datawajah 
-                        FROM t_datawajah 
-                        WHERE nim = %s AND md5(referensi_foto) = md5(%s)
-                        LIMIT 1;
+                        SELECT 1 FROM t_mahasiswa
+                        WHERE nim = %s AND md5(referensi_foto) = md5(%s);
                     """, (nim, foto_bytes))
-                    existing = cur.fetchone()
-                    if existing:
-                        return False, existing[0], "DUPLIKAT"
+                    if cur.fetchone():
+                        return False, nim, "DUPLIKAT"
 
                 cur.execute("""
-                    INSERT INTO t_datawajah (id_datawajah, nim, referensi_foto, face_embedding)
-                    VALUES (%s, %s, %s, %s);
+                    UPDATE t_mahasiswa
+                    SET referensi_foto = %s,
+                        face_embedding = %s
+                    WHERE nim = %s;
                 """, (
-                    id_datawajah,
-                    nim,
                     psycopg2.Binary(foto_bytes) if foto_bytes else None,
-                    psycopg2.Binary(embedding_bytes)
+                    psycopg2.Binary(embedding_bytes),
+                    nim
                 ))
 
-        return True, id_datawajah, "BARU"
+        return True, nim, "BARU"
     finally:
         close_connection(conn)
 
 
 def get_face_data():
     """
-    Mengambil seluruh data wajah dari t_datawajah di-JOIN ke t_mahasiswa.
+    Mengambil seluruh data wajah langsung dari t_mahasiswa.
     Setiap baris embedding BYTEA dikonversi menjadi NumPy float32 array berdimensi 512.
     """
     conn = get_connection()
@@ -280,32 +269,30 @@ def get_face_data():
         with conn.cursor() as cur:
             query = """
                 SELECT 
-                    d.id_datawajah,
-                    d.nim,
-                    m.nama,
-                    m.program_studi,
-                    d.face_embedding,
-                    d.referensi_foto
-                FROM t_datawajah d
-                JOIN t_mahasiswa m ON d.nim = m.nim
-                WHERE d.face_embedding IS NOT NULL
-                ORDER BY d.nim ASC, d.id_datawajah ASC;
+                    nim,
+                    nama,
+                    program_studi,
+                    face_embedding,
+                    referensi_foto
+                FROM t_mahasiswa
+                WHERE face_embedding IS NOT NULL
+                ORDER BY nim ASC;
             """
             cur.execute(query)
             rows = cur.fetchall()
 
             daftar_referensi = []
             for row in rows:
-                id_dw, nim, nama, prodi, emb_bytes, foto_b = row
-                embedding_array = np.frombuffer(emb_bytes, dtype=np.float32)
+                nim, nama, prodi, emb_bytes, foto_b = row
+                embedding_array = np.frombuffer(bytes(emb_bytes), dtype=np.float32)
 
                 daftar_referensi.append({
-                    "id_datawajah": id_dw,
+                    "id_datawajah": nim,
                     "nim": nim,
                     "nama": nama,
                     "prodi": prodi,
                     "embedding": embedding_array,
-                    "foto_bytes": foto_b
+                    "foto_bytes": bytes(foto_b) if foto_b else None
                 })
 
             return daftar_referensi
@@ -408,9 +395,6 @@ def save_absensi(nim, id_jadwal, status_kehadiran="Hadir", tanggal=None, waktu_a
     finally:
         close_connection(conn)
 
-
-# Alias kompatibilitas
-catat_absensi = save_absensi
 
 
 if __name__ == "__main__":
