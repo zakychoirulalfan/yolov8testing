@@ -1,152 +1,509 @@
-{% extends "admin/base_admin.html" %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi - RAYMOO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
 
-{% block title %}Absensi - RAYMOO{% endblock %}
+    /* Background Sidebar dengan pola diagonal Figma */
+    .sidebar-raymoo {
+      background-color: #06124A;
+      background-image: url("{{ url_for('static', filename='img/bg-sidebar.png') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
 
-{% block header_title %}
-  <h1 class="text-2xl font-bold text-[#07124a]">Absensi</h1>
-  <p class="text-xs text-slate-500">Pantau dan unduh rekap absensi perkuliahan</p>
-{% endblock %}
+    /* Kapsul menu aktif sesuai Figma */
+    .menu-active-raymoo {
+      background: linear-gradient(90deg, #5876D8 0%, #3E58BA 100%);
+      box-shadow: 0 4px 14px rgba(68, 97, 204, 0.45);
+      border: 1px solid rgba(151, 175, 255, 0.45);
+    }
+  </style>
+<style>
+    html {
+      scrollbar-gutter: stable;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #F4F6FB;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased">
 
-{% block content %}
-  <!-- BARIS FILTER -->
-  <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 mb-6 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-    <div class="md:col-span-4">
-      <label class="block text-xs font-medium text-slate-500 mb-1">Pilih Mata Kuliah</label>
-      <select id="filterMatkul"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0c1f75]">
-        <option value="">Semua Mata Kuliah</option>
-        <option value="Matematika Diskrit">Matematika Diskrit</option>
-        <option value="Kalkulus">Kalkulus</option>
-        <option value="Kalkulus II">Kalkulus II</option>
-        <option value="Design Thinking">Design Thinking</option>
-      </select>
-    </div>
+  <div class="min-h-screen flex">
 
-    <div class="md:col-span-4">
-      <label class="block text-xs font-medium text-slate-500 mb-1">Pilih Periode</label>
-      <input type="date" id="filterTanggal"
-             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0c1f75]" />
-    </div>
+    <!-- SIDEBAR KIRI -->
+    <aside id="sidebar" class="w-[255px] h-screen sticky top-0 shrink-0 sidebar-raymoo text-white flex flex-col justify-between px-5 py-5 transition-all duration-300">
+      <div>
+        <!-- Logo RAYMOO -->
+        <div class="flex justify-center mb-7">
+          <img src="{{ url_for('static', filename='img/logo-raymoo.svg') }}"
+               alt="Logo RAYMOO"
+               class="h-14 w-auto object-contain" />
+        </div>
 
-    <div class="md:col-span-2">
-      <label class="block text-xs font-medium text-slate-500 mb-1">Pilih Semester</label>
-      <select id="filterSemester"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0c1f75]">
-        <option value="">Semua</option>
-        <option value="1">Semester 1</option>
-        <option value="2">Semester 2</option>
-        <option value="3">Semester 3</option>
-        <option value="4">Semester 4</option>
-      </select>
-    </div>
+        <!-- Navigasi Menu -->
+        <nav class="space-y-2.5 text-[15px]">
+          <!-- Beranda -->
+          <a href="/admin/beranda"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+            <span>Beranda</span>
+          </a>
 
-    <div class="md:col-span-2">
-      <button type="button" onclick="filterAbsensi()"
-              class="w-full py-2.5 rounded-xl bg-[#0c1f75] hover:bg-[#142e9e] text-white text-sm font-semibold transition shadow-sm">
-        Tampilkan
-      </button>
-    </div>
-  </div>
+          <!-- Data Mahasiswa -->
+          <a href="/admin/mahasiswa"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z" />
+            </svg>
+            <span>Data Mahasiswa</span>
+          </a>
 
-  <!-- TABEL REKAP ABSENSI -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm text-left">
-        <thead class="bg-[#d7dce9] text-[#07124a] text-xs uppercase">
-          <tr>
-            <th class="px-6 py-3.5">No</th>
-            <th class="px-6 py-3.5">Mata Kuliah</th>
-            <th class="px-6 py-3.5">Dosen</th>
-            <th class="px-6 py-3.5">Semester</th>
-            <th class="px-6 py-3.5">Tanggal</th>
-            <th class="px-6 py-3.5">Waktu</th>
-            <th class="px-6 py-3.5 text-center">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-200">
-          {% for item in daftar_absensi %}
-          <tr class="hover:bg-slate-50 absensi-row"
-              data-matkul="{{ item.matkul }}"
-              data-semester="{{ item.semester }}">
-            <td class="px-6 py-3.5">{{ loop.index }}</td>
-            <td class="px-6 py-3.5 font-medium text-slate-800">{{ item.matkul }}</td>
-            <td class="px-6 py-3.5">{{ item.dosen }}</td>
-            <td class="px-6 py-3.5">{{ item.semester }}</td>
-            <td class="px-6 py-3.5">{{ item.tanggal }}</td>
-            <td class="px-6 py-3.5 font-semibold text-[#07124a]">{{ item.waktu }}</td>
-            <td class="px-6 py-3.5">
-              <div class="flex items-center justify-center gap-2">
-                <!-- Lihat Detail -->
-                <a href="{{ url_for('admin_absensi_detail', absensi_id=item.id) }}" title="Lihat Detail"
-                   class="px-3 py-1.5 rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200 text-xs font-semibold transition">
-                  Detail
-                </a>
-                <!-- Download -->
-                <button type="button" onclick="openDownloadModal('{{ item.matkul }}')" title="Download Absensi"
-                        class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 text-xs font-bold transition">
-                  ↓
+          <!-- Data Dosen -->
+          <a href="/admin/dosen"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a3 3 0 11-6 0 3 3 0 016 0zm-9 13a6 6 0 0112 0M19 14v2m0 4v.01M17.27 15l1.73 1m1.73 2l-1.73-1m1.73-2l-1.73 1m-1.73 2l1.73-1" />
+            </svg>
+            <span>Data Dosen</span>
+          </a>
+
+          <!-- Absensi (Aktif) -->
+          <a href="/admin/absensi"
+             class="menu-active-raymoo flex items-center gap-3.5 px-4 py-3 rounded-xl font-semibold text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Absensi</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Tombol Log out -->
+      <div class="pt-6">
+        <button type="button" onclick="openLogoutModal()"
+                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/95 hover:bg-white/10 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+          </svg>
+          <span>Log out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA KANAN (HEADER + KONTEN ABSENSI) -->
+    <div class="flex-1 min-w-0 flex flex-col bg-white">
+
+      <!-- HEADER BAR KREM -->
+      <header class="bg-[#FFF3D1] px-7 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <button id="toggleSidebar" type="button" aria-label="Buka atau tutup sidebar"
+                  class="p-1.5 rounded-lg text-slate-900 hover:bg-black/5 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <h1 class="text-xl sm:text-[22px] font-semibold text-slate-950 leading-tight">
+            Absensi
+          </h1>
+        </div>
+
+        <!-- Ikon Lonceng Notifikasi -->
+        <a href="/admin/notifikasi" aria-label="Notifikasi"
+           class="relative p-2 text-slate-900 hover:bg-black/5 rounded-full transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-red-600"></span>
+        </a>
+      </header>
+
+      <!-- KONTEN UTAMA -->
+      <main class="flex-1 px-7 py-6">
+        <section class="min-h-[calc(100vh-132px)] flex flex-col justify-between bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_18px_rgba(0,0,0,0.06)] p-6">
+
+          <div>
+            <!-- BAR FILTER SESUAI FIGMA -->
+            <div class="grid grid-cols-1 md:grid-cols-12 items-end gap-4 mb-5">
+
+              <!-- Pilih Mata Kuliah -->
+              <div class="md:col-span-4">
+                <label for="filterMatkul" class="block text-xs font-semibold text-slate-900 mb-2">
+                  Pilih Mata Kuliah
+                </label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                    </svg>
+                  </span>
+                  <select id="filterMatkul"
+                          class="w-full appearance-none pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#5D8BFF] transition cursor-pointer">
+                    <option value="">Semua Mata Kuliah</option>
+                    <option value="Matematika Diskrit">Matematika Diskrit</option>
+                    <option value="Kalkulus">Kalkulus</option>
+                    <option value="Kalkulus II">Kalkulus II</option>
+                    <option value="Design Thinking">Design Thinking</option>
+                  </select>
+                  <span class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Pilih Periode -->
+              <div class="md:col-span-3">
+                <label for="filterTanggal" class="block text-xs font-semibold text-slate-900 mb-2">
+                  Pilih Periode
+                </label>
+                <input type="date" id="filterTanggal"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#5D8BFF] transition cursor-pointer" />
+              </div>
+
+              <!-- Pilih Semester (Bebas Duplikat) -->
+              <div class="md:col-span-3">
+                <label for="filterSemester" class="block text-xs font-semibold text-slate-900 mb-2">
+                  Pilih Semester
+                </label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h3v-5H4v5zm6.5 0h3V10h-3v10zM17 20h3V4h-3v16z" />
+                    </svg>
+                  </span>
+                  <select id="filterSemester"
+                          class="w-full appearance-none pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#5D8BFF] transition cursor-pointer">
+                    <option value="">Semua Semester</option>
+                    <option value="1">Semester 1</option>
+                    <option value="2">Semester 2</option>
+                    <option value="3">Semester 3</option>
+                    <option value="4">Semester 4</option>
+                    <option value="5">Semester 5</option>
+                    <option value="6">Semester 6</option>
+                    <option value="7">Semester 7</option>
+                    <option value="8">Semester 8</option>
+                  </select>
+                  <span class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Tombol Tampilkan (Biru Cerah Figma #5D8BFF) -->
+              <div class="md:col-span-2">
+                <button type="button" id="btnTampilkan"
+                        class="w-full px-5 py-2.5 rounded-xl bg-[#5D8BFF] hover:bg-[#4A7AFF] border-2 border-[#E0EBFE] text-white text-xs font-medium shadow-sm transition inline-flex items-center justify-center gap-2 cursor-pointer">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                  </svg>
+                  <span>Tampilkan</span>
                 </button>
               </div>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+
+            </div>
+
+            <!-- TABEL ABSENSI (INSET ROWS) -->
+            <div class="overflow-x-auto">
+              <div class="min-w-[820px]">
+                <!-- Header Tabel -->
+                <div class="grid grid-cols-12 bg-[#DCE5FB] rounded-lg px-5 py-2.5 text-xs font-semibold text-slate-900">
+                  <div class="col-span-1">No</div>
+                  <div class="col-span-3">Mata Kuliah</div>
+                  <div class="col-span-2 text-center">Dosen</div>
+                  <div class="col-span-1 text-center">Semester</div>
+                  <div class="col-span-2 text-center">Tanggal</div>
+                  <div class="col-span-1 text-center">Waktu</div>
+                  <div class="col-span-2 text-center">Aksi</div>
+                </div>
+
+                <!-- Daftar Baris Absensi -->
+                <div id="absensiTableBody" class="space-y-2 mt-2 text-xs text-slate-800">
+                  {% set items_absensi = daftar_absensi if daftar_absensi is defined and daftar_absensi else [
+                    {'id': 1, 'matkul': 'Matematika Diskrit', 'dosen': 'Auliya, S.Kom', 'semester': '1', 'tanggal': '12-04-2026', 'waktu': '08:40'},
+                    {'id': 2, 'matkul': 'Kalkulus', 'dosen': 'Auliya, S.Kom', 'semester': '1', 'tanggal': '12-04-2026', 'waktu': '08:40'},
+                    {'id': 3, 'matkul': 'Kalkulus II', 'dosen': 'Nurul Huda', 'semester': '2, 4', 'tanggal': '12-04-2026', 'waktu': '08:40'},
+                    {'id': 4, 'matkul': 'Design Thinking', 'dosen': 'Alya, S.Kom', 'semester': '3', 'tanggal': '12-04-2026', 'waktu': '08:40'}
+                  ] %}
+
+                  {% for absen in items_absensi %}
+                  <div class="absensi-item grid grid-cols-12 items-center bg-[#F6F8FE] hover:bg-[#EDF2FD] rounded-lg px-5 py-2.5 transition"
+                       data-matkul="{{ absen.matkul }}"
+                       data-semester="{{ absen.semester }}"
+                       data-tanggal="{{ absen.tanggal }}">
+                    <div class="col-span-1 font-medium row-number">{{ loop.index }}</div>
+                    <div class="col-span-3 truncate pr-2">{{ absen.matkul }}</div>
+                    <div class="col-span-2 text-center truncate px-1">{{ absen.dosen }}</div>
+                    <div class="col-span-1 text-center">{{ absen.semester }}</div>
+                    <div class="col-span-2 text-center">{{ absen.tanggal }}</div>
+                    <div class="col-span-1 text-center">{{ absen.waktu }}</div>
+                    <div class="col-span-2 flex items-center justify-center gap-2">
+                      <!-- Detail Absensi (Ikon Mata) -->
+                      <a href="{{ url_for('admin_absensi_detail', absensi_id=absen.id if absen.id is defined else loop.index) }}"
+                         title="Lihat Detail Absensi"
+                         class="w-8 h-6 rounded-md bg-[#CFE0FF] hover:bg-[#B8D1FF] text-[#2563EB] inline-flex items-center justify-center transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z" />
+                        </svg>
+                      </a>
+
+                      <!-- Unduh Rekap Baris (Membuka Modal Konfirmasi Download) -->
+                      <button type="button"
+                              onclick="openDownloadModal('{{ absen.matkul }}', '{{ absen.dosen }}', '{{ absen.semester }}', '{{ absen.tanggal }}', '{{ absen.waktu }}')"
+                              title="Download Rekap Absensi"
+                              class="w-8 h-6 rounded-md bg-[#5F8DFF] hover:bg-[#4A7AFF] text-white inline-flex items-center justify-center transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  {% endfor %}
+
+                  <!-- Pesan jika hasil filter kosong -->
+                  <div id="emptyFilterMsg" class="hidden bg-[#F6F8FE] rounded-lg px-5 py-6 text-center text-slate-500">
+                    Data absensi tidak ditemukan untuk filter yang dipilih.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PAGINATION KANAN BAWAH -->
+          <div id="paginationControls" class="mt-6 flex items-center justify-end gap-1.5 text-xs"></div>
+
+        </section>
+      </main>
     </div>
 
-    <!-- PAGINATION -->
-    <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-center gap-1.5 text-sm">
-      <button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-500 hover:bg-slate-100">&lt;</button>
-      <button class="px-3 py-1.5 rounded-lg bg-[#0c1f75] text-white font-semibold">1</button>
-      <button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100">2</button>
-      <button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100">3</button>
-      <button class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-500 hover:bg-slate-100">&gt;</button>
-    </div>
   </div>
 
-  <!-- MODAL KONFIRMASI DOWNLOAD ABSENSI -->
-  <div id="downloadModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
-      <div class="w-12 h-12 rounded-full bg-blue-100 text-[#0c1f75] flex items-center justify-center mx-auto mb-4 font-bold text-xl">
-        ↓
+  <!-- MODAL KONFIRMASI DOWNLOAD ABSENSI (SESUAI FIGMA) -->
+  <div id="downloadModal"
+       onclick="if (event.target === this) closeDownloadModal()"
+       class="fixed inset-0 z-50 hidden bg-slate-950/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-[#F2F3F7] rounded-[20px] w-full max-w-[350px] px-7 py-6 shadow-[0_12px_32px_rgba(15,23,42,0.28)] border border-white/80 text-center">
+      <!-- Ikon Lingkaran Biru Download -->
+      <div class="w-11 h-11 rounded-full bg-gradient-to-b from-[#6C92FA] to-[#567BF0] text-white mx-auto flex items-center justify-center mb-3.5 shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+        </svg>
       </div>
-      <h3 class="text-base font-bold text-slate-800">Download Absensi?</h3>
-      <p class="text-xs text-slate-500 mt-2">
-        Download data absensi mata kuliah <span id="downloadMatkulName" class="font-semibold text-slate-700"></span>?
+
+      <h3 class="text-[17px] font-bold text-slate-950 tracking-tight">
+        Download Absensi ?
+      </h3>
+      <p id="downloadMatkulText" class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+        Download data absensi mata kuliah ini?
       </p>
-      <div class="flex gap-3 mt-6">
-        <button type="button" onclick="closeDownloadModal()"
-                class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-100 transition">
-          Batal
-        </button>
-        <button type="button" onclick="closeDownloadModal()"
-                class="flex-1 py-2.5 rounded-xl bg-[#0c1f75] text-white text-sm font-semibold hover:bg-[#142e9e] transition">
+
+      <div class="mt-5 flex items-center justify-center">
+        <button type="button" id="confirmDownloadBtn"
+                class="min-w-[175px] px-8 py-2.5 rounded-xl bg-gradient-to-r from-[#678EF9] to-[#5277E8] hover:opacity-95 text-white text-xs font-semibold shadow-[0_4px_12px_rgba(88,125,242,0.4)] transition cursor-pointer">
           Download
         </button>
       </div>
     </div>
   </div>
-{% endblock %}
 
-{% block scripts %}
-<script>
-  function filterAbsensi() {
-    const matkul = document.getElementById('filterMatkul').value;
-    const semester = document.getElementById('filterSemester').value;
+  <!-- MODAL KONFIRMASI LOGOUT -->
+  <div id="logoutModal"
+       onclick="if (event.target === this) closeLogoutModal()"
+       class="fixed inset-0 z-50 hidden bg-slate-950/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-[#F2F3F7] rounded-[20px] w-full max-w-[350px] px-7 py-6 shadow-[0_12px_32px_rgba(15,23,42,0.28)] border border-white/80 text-center">
+      <div class="w-11 h-11 rounded-full bg-gradient-to-b from-[#6C92FA] to-[#567BF0] text-white mx-auto flex items-center justify-center mb-3.5 shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+        </svg>
+      </div>
+      <h3 class="text-[17px] font-bold text-slate-950 tracking-tight">
+        Konfirmasi Logout
+      </h3>
+      <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+        Apakah Anda yakin ingin logout dari akun Anda?, Anda perlu login kembali untuk mengakses sistem
+      </p>
+      <div class="mt-5 flex items-center justify-center gap-3 text-xs">
+        <button type="button" onclick="closeLogoutModal()"
+                class="min-w-[98px] px-5 py-2 rounded-xl bg-[#ECEEF2] hover:bg-slate-200/80 border border-[#6E8FF7] text-slate-900 font-medium transition cursor-pointer">
+          Batal
+        </button>
+        <a href="{{ url_for('login', logout=1) }}"
+           class="min-w-[98px] px-5 py-2 rounded-xl bg-gradient-to-r from-[#678EF9] to-[#5277E8] hover:opacity-95 text-white font-semibold shadow-[0_4px_12px_rgba(88,125,242,0.4)] transition inline-flex items-center justify-center">
+          Ya
+        </a>
+      </div>
+    </div>
+  </div>
 
-    document.querySelectorAll('.absensi-row').forEach(row => {
-      const matchMatkul = !matkul || row.dataset.matkul === matkul;
-      const matchSemester = !semester || row.dataset.semester.includes(semester);
-      row.style.display = (matchMatkul && matchSemester) ? '' : 'none';
+  <script>
+    // Toggle Sidebar
+    const toggleBtn = document.getElementById('toggleSidebar');
+    const sidebar = document.getElementById('sidebar');
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('hidden');
     });
-  }
 
-  function openDownloadModal(matkul) {
-    document.getElementById('downloadMatkulName').textContent = matkul;
-    document.getElementById('downloadModal').classList.remove('hidden');
-  }
-  function closeDownloadModal() {
-    document.getElementById('downloadModal').classList.add('hidden');
-  }
-</script>
-{% endblock %}
+    // Filter + Pagination
+    const filterMatkul = document.getElementById('filterMatkul');
+    const filterTanggal = document.getElementById('filterTanggal');
+    const filterSemester = document.getElementById('filterSemester');
+    const btnTampilkan = document.getElementById('btnTampilkan');
+    const allItems = Array.from(document.querySelectorAll('.absensi-item'));
+    const paginationContainer = document.getElementById('paginationControls');
+    const emptyFilterMsg = document.getElementById('emptyFilterMsg');
+
+    const rowsPerPage = 10;
+    let currentPage = 1;
+
+    function formatDateToDDMMYYYY(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    function getFilteredItems() {
+      const matkulVal = filterMatkul.value;
+      const tanggalVal = formatDateToDDMMYYYY(filterTanggal.value);
+      const semVal = filterSemester.value;
+
+      return allItems.filter((item) => {
+        const matkul = item.dataset.matkul;
+        const tanggal = item.dataset.tanggal;
+        const semList = item.dataset.semester.split(',').map((s) => s.trim());
+
+        const matchMatkul = !matkulVal || matkul === matkulVal;
+        const matchTanggal = !tanggalVal || tanggal === tanggalVal;
+        const matchSem = !semVal || semList.includes(semVal);
+        return matchMatkul && matchTanggal && matchSem;
+      });
+    }
+
+    function renderTable() {
+      const filtered = getFilteredItems();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / rowsPerPage));
+      if (currentPage > totalPages) currentPage = 1;
+
+      const start = (currentPage - 1) * rowsPerPage;
+      const end = start + rowsPerPage;
+
+      allItems.forEach((item) => item.classList.add('hidden'));
+
+      filtered.forEach((item, idx) => {
+        item.querySelector('.row-number').textContent = idx + 1;
+        if (idx >= start && idx < end) {
+          item.classList.remove('hidden');
+        }
+      });
+
+      if (emptyFilterMsg) {
+        emptyFilterMsg.classList.toggle('hidden', filtered.length > 0);
+      }
+
+      renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+      paginationContainer.innerHTML = '';
+
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.innerHTML = '&lt;';
+      prevBtn.className = 'w-7 h-7 rounded-md text-slate-500 hover:bg-slate-100 inline-flex items-center justify-center transition cursor-pointer';
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; renderTable(); } };
+      paginationContainer.appendChild(prevBtn);
+
+      for (let p = 1; p <= totalPages; p++) {
+        const pageBtn = document.createElement('button');
+        pageBtn.type = 'button';
+        pageBtn.textContent = p;
+        pageBtn.className = p === currentPage
+          ? 'w-7 h-7 rounded-md bg-[#5D8BFF] text-white font-semibold inline-flex items-center justify-center cursor-pointer'
+          : 'w-7 h-7 rounded-md bg-[#E5E7EB] hover:bg-slate-300 text-slate-600 font-medium inline-flex items-center justify-center transition cursor-pointer';
+        pageBtn.onclick = () => { currentPage = p; renderTable(); };
+        paginationContainer.appendChild(pageBtn);
+      }
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.innerHTML = '&gt;';
+      nextBtn.className = 'w-7 h-7 rounded-md text-slate-600 hover:bg-slate-100 inline-flex items-center justify-center transition cursor-pointer';
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.onclick = () => { if (currentPage < totalPages) { currentPage++; renderTable(); } };
+      paginationContainer.appendChild(nextBtn);
+    }
+
+    btnTampilkan.addEventListener('click', () => { currentPage = 1; renderTable(); });
+    filterMatkul.addEventListener('change', () => { currentPage = 1; renderTable(); });
+    filterSemester.addEventListener('change', () => { currentPage = 1; renderTable(); });
+    filterTanggal.addEventListener('change', () => { currentPage = 1; renderTable(); });
+
+    renderTable();
+
+    // Modal Konfirmasi Download Absensi
+    let pendingDownload = null;
+
+    function openDownloadModal(matkul, dosen, semester, tanggal, waktu) {
+      pendingDownload = { matkul, dosen, semester, tanggal, waktu };
+      document.getElementById('downloadMatkulText').textContent =
+        `Download data absensi mata kuliah ${matkul.toLowerCase()}?`;
+      document.getElementById('downloadModal').classList.remove('hidden');
+    }
+
+    function closeDownloadModal() {
+      document.getElementById('downloadModal').classList.add('hidden');
+    }
+
+    document.getElementById('confirmDownloadBtn').addEventListener('click', () => {
+      if (!pendingDownload) return;
+      const { matkul, dosen, semester, tanggal, waktu } = pendingDownload;
+      closeDownloadModal();
+
+      const csvContent = [
+        ['Mata Kuliah', 'Dosen', 'Semester', 'Tanggal', 'Waktu'],
+        [matkul, dosen, semester, tanggal, waktu]
+      ].map((row) => row.map((v) => `"${v}"`).join(',')).join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `absensi_${matkul.toLowerCase().replace(/\s+/g, '_')}_${tanggal}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Modal Konfirmasi Logout
+    function openLogoutModal() {
+      document.getElementById('logoutModal').classList.remove('hidden');
+    }
+
+    function closeLogoutModal() {
+      document.getElementById('logoutModal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDownloadModal();
+        closeLogoutModal();
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,129 +1,464 @@
-{% extends "admin/base_admin.html" %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detail Absensi - RAYMOO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
 
-{% block title %}Detail Absensi - RAYMOO{% endblock %}
+    /* Background Sidebar dengan pola diagonal Figma */
+    .sidebar-raymoo {
+      background-color: #06124A;
+      background-image: url("{{ url_for('static', filename='img/bg-sidebar.png') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
 
-{% block header_title %}
-  <div class="flex items-center gap-3">
-    <a href="{{ url_for('admin_absensi') }}"
-       class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-[#07124a] font-bold transition">
-      ←
-    </a>
-    <div>
-      <h1 class="text-xl font-bold text-[#07124a]">Detail Absensi Kelas</h1>
-      <p class="text-xs text-slate-500">{{ info.matkul }} — {{ info.dosen }}</p>
-    </div>
-  </div>
-{% endblock %}
+    /* Kapsul menu aktif sesuai Figma */
+    .menu-active-raymoo {
+      background: linear-gradient(90deg, #5876D8 0%, #3E58BA 100%);
+      box-shadow: 0 4px 14px rgba(68, 97, 204, 0.45);
+      border: 1px solid rgba(151, 175, 255, 0.45);
+    }
 
-{% block content %}
-  <!-- KARTU INFORMASI KELAS -->
-  <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 mb-6 grid grid-cols-2 md:grid-cols-3 gap-5 text-sm">
-    <div>
-      <p class="text-xs text-slate-500">Kelas</p>
-      <p class="font-bold text-[#07124a] mt-0.5">{{ info.kelas }}</p>
-    </div>
-    <div>
-      <p class="text-xs text-slate-500">Mata Kuliah</p>
-      <p class="font-bold text-[#07124a] mt-0.5">{{ info.matkul }}</p>
-    </div>
-    <div>
-      <p class="text-xs text-slate-500">Dosen</p>
-      <p class="font-bold text-[#07124a] mt-0.5">{{ info.dosen }}</p>
-    </div>
-    <div>
-      <p class="text-xs text-slate-500">Tanggal</p>
-      <p class="font-semibold text-slate-700 mt-0.5">{{ info.tanggal }}</p>
-    </div>
-    <div>
-      <p class="text-xs text-slate-500">Waktu</p>
-      <p class="font-semibold text-slate-700 mt-0.5">{{ info.waktu }}</p>
-    </div>
-    <div>
-      <p class="text-xs text-slate-500">Total Mahasiswa</p>
-      <p class="font-semibold text-slate-700 mt-0.5">{{ info.total_mahasiswa }} Mahasiswa</p>
-    </div>
-  </div>
+    /* Scrollbar tipis pada daftar mahasiswa sesuai Figma */
+    .table-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
 
-  <!-- TABEL KEHADIRAN MAHASISWA -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden mb-6">
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm text-left">
-        <thead class="bg-[#d7dce9] text-[#07124a] text-xs uppercase">
-          <tr>
-            <th class="px-6 py-3.5">No</th>
-            <th class="px-6 py-3.5">NIM</th>
-            <th class="px-6 py-3.5">Nama</th>
-            <th class="px-6 py-3.5">Tingkat</th>
-            <th class="px-6 py-3.5">Status Kehadiran</th>
-            <th class="px-6 py-3.5">Waktu Absen</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-200">
-          {% for mhs in detail_kehadiran %}
-          <tr class="hover:bg-slate-50">
-            <td class="px-6 py-3.5">{{ loop.index }}</td>
-            <td class="px-6 py-3.5 font-mono text-xs">{{ mhs.nim }}</td>
-            <td class="px-6 py-3.5 font-medium text-slate-800">{{ mhs.nama }}</td>
-            <td class="px-6 py-3.5">{{ mhs.tingkat }}</td>
-            <td class="px-6 py-3.5">
-              {% if mhs.status == 'Hadir' %}
-                <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 border border-emerald-300">
-                  Hadir
-                </span>
-              {% else %}
-                <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-300">
-                  Tidak Hadir
-                </span>
-              {% endif %}
-            </td>
-            <td class="px-6 py-3.5 font-semibold text-[#07124a]">{{ mhs.waktu_absen or '-' }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
+    /* Pengaturan rapi saat Download PDF (Ctrl+P / window.print) */
+    @media print {
+      #sidebar,
+      #topHeader,
+      #btnDownloadPdf,
+      #logoutModal {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      main {
+        padding: 0 !important;
+      }
+      #detailCard {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .table-scroll {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+<style>
+    html {
+      scrollbar-gutter: stable;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #F4F6FB;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased">
 
-  <!-- TOMBOL DOWNLOAD PDF -->
-  <div class="flex justify-end">
-    <button type="button" onclick="openDownloadModal()"
-            class="px-6 py-2.5 rounded-xl bg-[#0c1f75] hover:bg-[#142e9e] text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
-      <span>↓</span>
-      <span>Download PDF</span>
-    </button>
-  </div>
+  {% set info = detail_absensi if detail_absensi is defined and detail_absensi else {
+    'kelas': 'R.Lab 1',
+    'matkul': 'Design Thinking',
+    'dosen': 'Alya S.kom',
+    'tanggal': '12 April 2026',
+    'waktu': '08:00 - 10:00',
+    'jumlah_mahasiswa': 50
+  } %}
 
-  <!-- MODAL KONFIRMASI DOWNLOAD PDF -->
-  <div id="downloadModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
-      <div class="w-12 h-12 rounded-full bg-blue-100 text-[#0c1f75] flex items-center justify-center mx-auto mb-4 font-bold text-xl">
-        ↓
+  {% set list_hadir = daftar_kehadiran if daftar_kehadiran is defined and daftar_kehadiran else [
+    {'nim': 'A32033829', 'nama': 'Halena azal', 'tingkat': '1', 'status': 'Hadir', 'waktu': '08:40'},
+    {'nim': 'A3257496', 'nama': 'Alin imut', 'tingkat': '1', 'status': 'Tidak Hadir', 'waktu': '-'},
+    {'nim': 'A345274829', 'nama': 'Febriansyah', 'tingkat': '3', 'status': 'Hadir', 'waktu': '08:40'},
+    {'nim': 'A64728742', 'nama': 'Ikhsan', 'tingkat': '3', 'status': 'Hadir', 'waktu': '08:40'},
+    {'nim': 'A32033829', 'nama': 'Halena azal', 'tingkat': '1', 'status': 'Hadir', 'waktu': '08:40'},
+    {'nim': 'A64728742', 'nama': 'Ikhsan', 'tingkat': '3', 'status': 'Hadir', 'waktu': '08:40'},
+    {'nim': 'A64728742', 'nama': 'Halena azal', 'tingkat': '1', 'status': 'Hadir', 'waktu': '08:40'},
+    {'nim': 'A64728742', 'nama': 'Ikhsan', 'tingkat': '3', 'status': 'Hadir', 'waktu': '08:40'},
+    {'nim': 'A64728742', 'nama': 'Halena azal', 'tingkat': '1', 'status': 'Hadir', 'waktu': '08:40'},
+    {'nim': 'A64728742', 'nama': 'Ikhsan', 'tingkat': '3', 'status': 'Hadir', 'waktu': '08:40'},
+    {'nim': 'A64728742', 'nama': 'Halena azal', 'tingkat': '1', 'status': 'Hadir', 'waktu': '08:40'}
+  ] %}
+
+  <div class="min-h-screen flex">
+
+    <!-- SIDEBAR KIRI -->
+    <aside id="sidebar" class="w-[255px] h-screen sticky top-0 shrink-0 sidebar-raymoo text-white flex flex-col justify-between px-5 py-5 transition-all duration-300">
+      <div>
+        <!-- Logo RAYMOO -->
+        <div class="flex justify-center mb-7">
+          <img src="{{ url_for('static', filename='img/logo-raymoo.svg') }}"
+               alt="Logo RAYMOO"
+               class="h-14 w-auto object-contain" />
+        </div>
+
+        <!-- Navigasi Menu -->
+        <nav class="space-y-2.5 text-[15px]">
+          <!-- Beranda -->
+          <a href="/admin/beranda"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+            <span>Beranda</span>
+          </a>
+
+          <!-- Data Mahasiswa -->
+          <a href="/admin/mahasiswa"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z" />
+            </svg>
+            <span>Data Mahasiswa</span>
+          </a>
+
+          <!-- Data Dosen -->
+          <a href="/admin/dosen"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a3 3 0 11-6 0 3 3 0 016 0zm-9 13a6 6 0 0112 0M19 14v2m0 4v.01M17.27 15l1.73 1m1.73 2l-1.73-1m1.73-2l-1.73 1m-1.73 2l1.73-1" />
+            </svg>
+            <span>Data Dosen</span>
+          </a>
+
+          <!-- Absensi (Aktif) -->
+          <a href="/admin/absensi"
+             class="menu-active-raymoo flex items-center gap-3.5 px-4 py-3 rounded-xl font-semibold text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Absensi</span>
+          </a>
+        </nav>
       </div>
-      <h3 class="text-base font-bold text-slate-800">Download Absensi?</h3>
-      <p class="text-xs text-slate-500 mt-2">
-        Download data absensi mata kuliah {{ info.matkul }} dalam format PDF?
-      </p>
-      <div class="flex gap-3 mt-6">
-        <button type="button" onclick="closeDownloadModal()"
-                class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-100 transition">
-          Batal
+
+      <!-- Tombol Log out -->
+      <div class="pt-6">
+        <button type="button" onclick="openLogoutModal()"
+                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/95 hover:bg-white/10 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+          </svg>
+          <span>Log out</span>
         </button>
-        <button type="button" onclick="window.print(); closeDownloadModal();"
-                class="flex-1 py-2.5 rounded-xl bg-[#0c1f75] text-white text-sm font-semibold hover:bg-[#142e9e] transition">
+      </div>
+    </aside>
+
+    <!-- AREA KANAN (HEADER + KONTEN DETAIL ABSENSI) -->
+    <div class="flex-1 min-w-0 flex flex-col bg-white">
+
+      <!-- HEADER BAR KREM -->
+      <header id="topHeader" class="bg-[#FFF3D1] px-7 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <button id="toggleSidebar" type="button" aria-label="Buka atau tutup sidebar"
+                  class="p-1.5 rounded-lg text-slate-900 hover:bg-black/5 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <h1 class="text-xl sm:text-[22px] font-semibold text-slate-950 leading-tight">
+            Absensi
+          </h1>
+        </div>
+
+        <!-- Ikon Lonceng Notifikasi -->
+        <a href="/admin/notifikasi" aria-label="Notifikasi"
+           class="relative p-2 text-slate-900 hover:bg-black/5 rounded-full transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-red-600"></span>
+        </a>
+      </header>
+
+      <!-- KONTEN UTAMA -->
+      <main class="flex-1 px-7 py-6">
+        <section id="detailCard" class="min-h-[calc(100vh-132px)] flex flex-col justify-between bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_18px_rgba(0,0,0,0.06)] p-6">
+
+          <div>
+            <!-- KARTU INFO SESI PERTEMUAN (2 BARIS x 3 KOLOM SESUAI FIGMA) -->
+            <div class="rounded-xl bg-[#DCE5FB] px-6 py-4 mb-5">
+              <!-- Baris 1 -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pb-3.5 border-b border-[#B9C9F2]">
+                <!-- Kelas -->
+                <div class="flex items-center gap-3.5 md:pr-4 md:border-r md:border-[#B9C9F2]">
+                  <span class="w-9 h-9 flex items-center justify-center text-[#0F1F5C] shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p class="text-[11px] font-medium text-[#2A3F85]">Kelas</p>
+                    <p class="text-xs sm:text-[13px] font-bold text-[#0F1F5C] mt-0.5">
+                      {{ info.kelas }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Mata Kuliah -->
+                <div class="flex items-center gap-3.5 md:px-4 md:border-r md:border-[#B9C9F2]">
+                  <span class="w-9 h-9 flex items-center justify-center text-[#0F1F5C] shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p class="text-[11px] font-medium text-[#2A3F85]">Mata Kuliah</p>
+                    <p class="text-xs sm:text-[13px] font-bold text-[#0F1F5C] mt-0.5">
+                      {{ info.matkul or info.mata_kuliah }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Dosen -->
+                <div class="flex items-center gap-3.5 md:pl-4">
+                  <span class="w-9 h-9 flex items-center justify-center text-[#0F1F5C] shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.14 0-7.5 2.13-7.5 4.75V20h15v-1c0-2.62-3.36-4.75-7.5-4.75Z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p class="text-[11px] font-medium text-[#2A3F85]">Dosen</p>
+                    <p class="text-xs sm:text-[13px] font-bold text-[#0F1F5C] mt-0.5">
+                      {{ info.dosen }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Baris 2 -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3.5">
+                <!-- Tanggal -->
+                <div class="flex items-center gap-3.5 md:pr-4 md:border-r md:border-[#B9C9F2]">
+                  <span class="w-9 h-9 flex items-center justify-center text-[#0F1F5C] shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M6.75 2.25A.75.75 0 017.5 3v1.5h9V3A.75.75 0 0118 3v1.5h.75a3 3 0 013 3v11.25a3 3 0 01-3 3H5.25a3 3 0 01-3-3V7.5a3 3 0 013-3H6V3a.75.75 0 01.75-.75zm13.5 9a1.5 1.5 0 00-1.5-1.5H5.25a1.5 1.5 0 00-1.5 1.5v7.5a1.5 1.5 0 001.5 1.5h13.5a1.5 1.5 0 001.5-1.5v-7.5z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p class="text-[11px] font-medium text-[#2A3F85]">Tanggal</p>
+                    <p class="text-xs sm:text-[13px] font-bold text-[#0F1F5C] mt-0.5">
+                      {{ info.tanggal }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Waktu -->
+                <div class="flex items-center gap-3.5 md:px-4 md:border-r md:border-[#B9C9F2]">
+                  <span class="w-9 h-9 flex items-center justify-center text-[#0F1F5C] shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
+                      <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75V6z" clip-rule="evenodd" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p class="text-[11px] font-medium text-[#2A3F85]">Waktu</p>
+                    <p class="text-xs sm:text-[13px] font-bold text-[#0F1F5C] mt-0.5">
+                      {{ info.waktu }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Mahasiswa -->
+                <div class="flex items-center gap-3.5 md:pl-4">
+                  <span class="w-9 h-9 flex items-center justify-center text-[#0F1F5C] shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8.25 6.75a3.75 3.75 0 117.5 0 3.75 3.75 0 01-7.5 0zM15.75 9.75a2.25 2.25 0 114.5 0 2.25 2.25 0 01-4.5 0zM3.75 9.75a2.25 2.25 0 114.5 0 2.25 2.25 0 01-4.5 0zM6.31 15.117A6.745 6.745 0 0112 12a6.745 6.745 0 016.709 7.498.75.75 0 01-.372.568A12.696 12.696 0 0112 21.75c-2.305 0-4.47-.612-6.337-1.684a.75.75 0 01-.372-.568 6.787 6.787 0 011.019-4.38z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p class="text-[11px] font-medium text-[#2A3F85]">Mahasiswa</p>
+                    <p class="text-xs sm:text-[13px] font-bold text-[#0F1F5C] mt-0.5">
+                      {{ info.jumlah_mahasiswa if info.jumlah_mahasiswa is defined else list_hadir|length }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TABEL KEHADIRAN MAHASISWA (INSET ROWS) -->
+            <div class="overflow-x-auto">
+              <div class="min-w-[760px]">
+                <!-- Header Tabel -->
+                <div class="grid grid-cols-12 bg-[#DCE5FB] rounded-lg px-5 py-2.5 text-xs font-semibold text-slate-900">
+                  <div class="col-span-1">No</div>
+                  <div class="col-span-2 text-center">NIM</div>
+                  <div class="col-span-3 text-center">Nama</div>
+                  <div class="col-span-2 text-center">Tingkat</div>
+                  <div class="col-span-2 text-center">Status Kehadiran</div>
+                  <div class="col-span-2 text-center">Waktu Absen</div>
+                </div>
+
+                <!-- Daftar Baris Mahasiswa (Scrollable sesuai Figma) -->
+                <div class="table-scroll max-h-[385px] overflow-y-auto space-y-2 mt-2 pr-1 text-xs text-slate-800">
+                  {% for mhs in list_hadir %}
+                  <div class="grid grid-cols-12 items-center bg-[#F6F8FE] hover:bg-[#EDF2FD] rounded-lg px-5 py-2.5 transition">
+                    <div class="col-span-1 font-medium">{{ loop.index }}</div>
+                    <div class="col-span-2 text-center">{{ mhs.nim }}</div>
+                    <div class="col-span-3 text-center truncate px-2">{{ mhs.nama }}</div>
+                    <div class="col-span-2 text-center">{{ mhs.tingkat }}</div>
+                    <div class="col-span-2 text-center">
+                      {% if mhs.status == 'Hadir' %}
+                      <span class="inline-block bg-[#C6F6B6] border border-[#68C151] text-[#1E6B12] text-[10px] font-semibold px-6 py-0.5 rounded-full">
+                        Hadir
+                      </span>
+                      {% else %}
+                      <span class="inline-block bg-[#F9B8B8] border border-[#E05252] text-[#9B1C1C] text-[10px] font-semibold px-4 py-0.5 rounded-full">
+                        {{ mhs.status|default('Tidak Hadir') }}
+                      </span>
+                      {% endif %}
+                    </div>
+                    <div class="col-span-2 text-center">{{ mhs.waktu if mhs.waktu else '-' }}</div>
+                  </div>
+                  {% else %}
+                  <div class="bg-[#F6F8FE] rounded-lg px-5 py-6 text-center text-slate-500">
+                    Belum ada data kehadiran mahasiswa untuk sesi ini.
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOMBOL DOWNLOAD PDF KANAN BAWAH -->
+          <div class="mt-6 flex items-center justify-between">
+            <a href="/admin/absensi"
+               class="print:hidden text-xs font-medium text-slate-500 hover:text-slate-900 transition">
+              &larr; Kembali ke Daftar Absensi
+            </a>
+
+            <button type="button" id="btnDownloadPdf" onclick="openDownloadModal()"
+                    class="px-5 py-2.5 rounded-xl bg-[#5D8BFF] hover:bg-[#4A7AFF] border-2 border-[#E0EBFE] text-white text-xs font-medium shadow-sm transition inline-flex items-center gap-2 cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              <span>Download PDF</span>
+            </button>
+          </div>
+
+        </section>
+      </main>
+    </div>
+
+  </div>
+
+  <!-- MODAL KONFIRMASI DOWNLOAD ABSENSI -->
+  <div id="downloadModal"
+       onclick="if (event.target === this) closeDownloadModal()"
+       class="print:hidden fixed inset-0 z-50 hidden bg-slate-950/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-[#F2F3F7] rounded-[20px] w-full max-w-[350px] px-7 py-6 shadow-[0_12px_32px_rgba(15,23,42,0.28)] border border-white/80 text-center">
+      <div class="w-11 h-11 rounded-full bg-gradient-to-b from-[#6C92FA] to-[#567BF0] text-white mx-auto flex items-center justify-center mb-3.5 shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+        </svg>
+      </div>
+
+      <h3 class="text-[17px] font-bold text-slate-950 tracking-tight">
+        Download Absensi ?
+      </h3>
+      <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+        Download data absensi mata kuliah {{ (info.matkul or info.mata_kuliah or 'ini')|lower }}?
+      </p>
+
+      <div class="mt-5 flex items-center justify-center">
+        <button type="button" id="confirmDownloadBtn"
+                class="min-w-[175px] px-8 py-2.5 rounded-xl bg-gradient-to-r from-[#678EF9] to-[#5277E8] hover:opacity-95 text-white text-xs font-semibold shadow-[0_4px_12px_rgba(88,125,242,0.4)] transition cursor-pointer">
           Download
         </button>
       </div>
     </div>
   </div>
-{% endblock %}
 
-{% block scripts %}
-<script>
-  function openDownloadModal() {
-    document.getElementById('downloadModal').classList.remove('hidden');
-  }
-  function closeDownloadModal() {
-    document.getElementById('downloadModal').classList.add('hidden');
-  }
-</script>
-{% endblock %}
+  <!-- MODAL KONFIRMASI LOGOUT -->
+  <div id="logoutModal"
+       onclick="if (event.target === this) closeLogoutModal()"
+       class="print:hidden fixed inset-0 z-50 hidden bg-slate-950/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-[#F2F3F7] rounded-[20px] w-full max-w-[350px] px-7 py-6 shadow-[0_12px_32px_rgba(15,23,42,0.28)] border border-white/80 text-center">
+      <div class="w-11 h-11 rounded-full bg-gradient-to-b from-[#6C92FA] to-[#567BF0] text-white mx-auto flex items-center justify-center mb-3.5 shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+        </svg>
+      </div>
+      <h3 class="text-[17px] font-bold text-slate-950 tracking-tight">
+        Konfirmasi Logout
+      </h3>
+      <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+        Apakah Anda yakin ingin logout dari akun Anda?, Anda perlu login kembali untuk mengakses sistem
+      </p>
+      <div class="mt-5 flex items-center justify-center gap-3 text-xs">
+        <button type="button" onclick="closeLogoutModal()"
+                class="min-w-[98px] px-5 py-2 rounded-xl bg-[#ECEEF2] hover:bg-slate-200/80 border border-[#6E8FF7] text-slate-900 font-medium transition cursor-pointer">
+          Batal
+        </button>
+        <a href="{{ url_for('login', logout=1) }}"
+           class="min-w-[98px] px-5 py-2 rounded-xl bg-gradient-to-r from-[#678EF9] to-[#5277E8] hover:opacity-95 text-white font-semibold shadow-[0_4px_12px_rgba(88,125,242,0.4)] transition inline-flex items-center justify-center">
+          Ya
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Toggle Sidebar
+    const toggleBtn = document.getElementById('toggleSidebar');
+    const sidebar = document.getElementById('sidebar');
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('hidden');
+    });
+
+    // Modal Konfirmasi Download PDF
+    function openDownloadModal() {
+      document.getElementById('downloadModal').classList.remove('hidden');
+    }
+
+    function closeDownloadModal() {
+      document.getElementById('downloadModal').classList.add('hidden');
+    }
+
+    document.getElementById('confirmDownloadBtn').addEventListener('click', () => {
+      closeDownloadModal();
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    });
+
+    // Modal Konfirmasi Logout
+    function openLogoutModal() {
+      document.getElementById('logoutModal').classList.remove('hidden');
+    }
+
+    function closeLogoutModal() {
+      document.getElementById('logoutModal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDownloadModal();
+        closeLogoutModal();
+      }
+    });
+  </script>
+
+</body>
+</html>

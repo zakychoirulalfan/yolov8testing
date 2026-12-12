@@ -1,27 +1,370 @@
-{% extends "admin/base_admin.html" %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifikasi - RAYMOO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
 
-{% block title %}Notifikasi - RAYMOO{% endblock %}
+    /* Background Sidebar dengan pola diagonal Figma */
+    .sidebar-raymoo {
+      background-color: #06124A;
+      background-image: url("{{ url_for('static', filename='img/bg-sidebar.png') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
 
-{% block header_title %}
-  <h1 class="text-2xl font-bold text-[#07124a]">Notifikasi</h1>
-  <p class="text-xs text-slate-500">Peringatan kendala absensi dan pengenalan wajah</p>
-{% endblock %}
+    /* Kapsul menu aktif sesuai Figma */
+    .menu-active-raymoo {
+      background: linear-gradient(90deg, #5876D8 0%, #3E58BA 100%);
+      box-shadow: 0 4px 14px rgba(68, 97, 204, 0.45);
+      border: 1px solid rgba(151, 175, 255, 0.45);
+    }
+  </style>
+<style>
+    html {
+      scrollbar-gutter: stable;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #F4F6FB;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased">
 
-{% block content %}
-  <div class="max-w-4xl space-y-4">
-    {% for notif in daftar_notifikasi %}
-    <div class="bg-white rounded-2xl p-5 shadow-sm border border-red-200/80 flex items-start gap-4 hover:shadow-md transition">
-      <div class="w-11 h-11 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-lg shrink-0">
-        !
-      </div>
-      <div class="flex-1">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-red-700">{{ notif.judul }}</h3>
-          <span class="text-xs text-slate-400">{{ notif.waktu }}</span>
+  <div class="min-h-screen flex">
+
+    <!-- SIDEBAR KIRI -->
+    <aside id="sidebar" class="w-[255px] h-screen sticky top-0 shrink-0 sidebar-raymoo text-white flex flex-col justify-between px-5 py-5 transition-all duration-300">
+      <div>
+        <!-- Logo RAYMOO -->
+        <div class="flex justify-center mb-7">
+          <img src="{{ url_for('static', filename='img/logo-raymoo.svg') }}"
+               alt="Logo RAYMOO"
+               class="h-14 w-auto object-contain" />
         </div>
-        <p class="text-sm text-slate-600 mt-1">{{ notif.pesan }}</p>
+
+        <!-- Navigasi Menu -->
+        <nav class="space-y-2.5 text-[15px]">
+          <!-- Beranda -->
+          <a href="/admin/beranda"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+            <span>Beranda</span>
+          </a>
+
+          <!-- Data Mahasiswa -->
+          <a href="/admin/mahasiswa"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z" />
+            </svg>
+            <span>Data Mahasiswa</span>
+          </a>
+
+          <!-- Data Dosen -->
+          <a href="/admin/dosen"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a3 3 0 11-6 0 3 3 0 016 0zm-9 13a6 6 0 0112 0M19 14v2m0 4v.01M17.27 15l1.73 1m1.73 2l-1.73-1m1.73-2l-1.73 1m-1.73 2l1.73-1" />
+            </svg>
+            <span>Data Dosen</span>
+          </a>
+
+          <!-- Absensi -->
+          <a href="/admin/absensi"
+             class="flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/90 hover:bg-white/10 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Absensi</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Tombol Log out -->
+      <div class="pt-6">
+        <button type="button" onclick="openLogoutModal()"
+                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-white/95 hover:bg-white/10 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+          </svg>
+          <span>Log out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA KANAN (HEADER + KONTEN NOTIFIKASI) -->
+    <div class="flex-1 min-w-0 flex flex-col bg-white">
+
+      <!-- HEADER BAR KREM -->
+      <header class="bg-[#FFF3D1] px-7 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <button id="toggleSidebar" type="button" aria-label="Buka atau tutup sidebar"
+                  class="p-1.5 rounded-lg text-slate-900 hover:bg-black/5 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <div>
+            <h1 class="text-xl sm:text-[22px] font-semibold text-slate-950 leading-tight">
+              Notifikasi
+            </h1>
+            <p class="text-xs text-slate-700 mt-0.5">
+              Pantau laporan kendala wajah dan aktivitas absensi terbaru
+            </p>
+          </div>
+        </div>
+
+        <!-- Ikon Lonceng Aktif -->
+        <a href="/admin/notifikasi" aria-label="Notifikasi"
+           class="relative p-2 rounded-full bg-black/5 text-slate-900 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span id="headerDot" class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-red-600"></span>
+        </a>
+      </header>
+
+      <!-- KONTEN UTAMA -->
+      <main class="flex-1 px-7 py-6">
+        <section class="min-h-[calc(100vh-132px)] bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_18px_rgba(0,0,0,0.06)] p-6">
+
+          <!-- BAR FILTER & AKSI (BIRU CERAH FIGMA #5D8BFF) -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button type="button" data-filter="all"
+                      class="notif-tab px-4 py-2 rounded-xl bg-[#5D8BFF] hover:bg-[#4A7AFF] border-2 border-[#E0EBFE] text-white font-semibold shadow-sm transition cursor-pointer">
+                Semua
+              </button>
+              <button type="button" data-filter="unread"
+                      class="notif-tab px-4 py-2 rounded-xl bg-[#F6F8FE] hover:bg-[#DCE5FB] border-2 border-transparent text-slate-700 font-medium transition cursor-pointer">
+                Belum Dibaca
+              </button>
+              <button type="button" data-filter="Kendala"
+                      class="notif-tab px-4 py-2 rounded-xl bg-[#F6F8FE] hover:bg-[#DCE5FB] border-2 border-transparent text-slate-700 font-medium transition cursor-pointer">
+                Laporan Kendala
+              </button>
+            </div>
+
+            <button type="button" id="markAllReadBtn"
+                    class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition cursor-pointer self-start sm:self-auto">
+              Tandai Semua Dibaca
+            </button>
+          </div>
+
+          <!-- DAFTAR NOTIFIKASI -->
+          <div id="notifList" class="space-y-2.5">
+            {% set items_notif = daftar_notifikasi if daftar_notifikasi is defined else [
+              {
+                'judul': 'Laporan Kendala Pengenalan Wajah',
+                'pesan': 'Halena Azalia (0493949932 - RPL) melaporkan kendala pemindaian wajah pada sesi pagi.',
+                'kategori': 'Kendala',
+                'waktu': '5 menit lalu',
+                'dibaca': False,
+                'link': '/admin/mahasiswa'
+              },
+              {
+                'judul': 'Laporan Kendala Pengenalan Wajah',
+                'pesan': 'Alin (0493949932 - MR) membutuhkan pembaruan data foto wajah di sistem.',
+                'kategori': 'Kendala',
+                'waktu': '24 menit lalu',
+                'dibaca': False,
+                'link': '/admin/mahasiswa'
+              },
+              {
+                'judul': 'Sesi Absensi Kelas A1 Selesai',
+                'pesan': 'Rekap kehadiran mata kuliah di Ruang A1 telah tercatat secara otomatis.',
+                'kategori': 'Absensi',
+                'waktu': '1 jam lalu',
+                'dibaca': True,
+                'link': '/admin/absensi'
+              },
+              {
+                'judul': 'Data Mahasiswa Baru Ditambahkan',
+                'pesan': 'Data mahasiswa program studi Statistika berhasil disimpan ke basis data.',
+                'kategori': 'Sistem',
+                'waktu': 'Kemarin, 15:20',
+                'dibaca': True,
+                'link': '/admin/mahasiswa'
+              }
+            ] %}
+
+            {% for item in items_notif %}
+            <div class="notif-item flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl px-5 py-4 transition border {{ 'bg-[#EDF2FD] border-[#C8D7FA]' if not item.dibaca else 'bg-[#F6F8FE] border-transparent hover:bg-[#EDF2FD]' }}"
+                 data-kategori="{{ item.kategori }}"
+                 data-unread="{{ 'true' if not item.dibaca else 'false' }}">
+
+              <div class="flex items-start gap-3.5 min-w-0">
+                {% if item.kategori == 'Kendala' %}
+                <span class="w-9 h-9 rounded-full bg-[#F9B8B8] text-[#9B1C1C] flex items-center justify-center shrink-0 mt-0.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z" />
+                  </svg>
+                </span>
+                {% elif item.kategori == 'Absensi' %}
+                <span class="w-9 h-9 rounded-full bg-[#DCE5FB] text-[#2563EB] flex items-center justify-center shrink-0 mt-0.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </span>
+                {% else %}
+                <span class="w-9 h-9 rounded-full bg-[#C6F6B6] text-[#1E6B12] flex items-center justify-center shrink-0 mt-0.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z" />
+                  </svg>
+                </span>
+                {% endif %}
+
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-xs sm:text-[13px] font-semibold text-slate-900">
+                      {{ item.judul }}
+                    </h2>
+
+                    {% if item.kategori == 'Kendala' %}
+                    <span class="bg-[#F9B8B8] border border-[#E05252] text-[#9B1C1C] text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
+                      Kendala
+                    </span>
+                    {% elif item.kategori == 'Absensi' %}
+                    <span class="bg-[#DCE5FB] border border-[#5D8BFF] text-[#2563EB] text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
+                      Absensi
+                    </span>
+                    {% else %}
+                    <span class="bg-[#C6F6B6] border border-[#68C151] text-[#1E6B12] text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
+                      Sistem
+                    </span>
+                    {% endif %}
+
+                    {% if not item.dibaca %}
+                    <span class="unread-dot w-2 h-2 rounded-full bg-[#5D8BFF]" title="Belum dibaca"></span>
+                    {% endif %}
+                  </div>
+
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                    {{ item.pesan }}
+                  </p>
+                  <p class="text-[11px] text-slate-400 mt-1.5">
+                    {{ item.waktu }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <a href="{{ item.link|default('/admin/mahasiswa') }}"
+                   class="px-3.5 py-1.5 rounded-lg bg-[#CFE0FF] hover:bg-[#B8D1FF] text-[#2563EB] text-[11px] font-semibold transition">
+                  Tinjau
+                </a>
+              </div>
+            </div>
+            {% else %}
+            <div class="bg-[#F6F8FE] rounded-xl px-5 py-8 text-center text-xs text-slate-500">
+              Belum ada notifikasi baru saat ini.
+            </div>
+            {% endfor %}
+          </div>
+
+        </section>
+      </main>
+    </div>
+
+  </div>
+
+  <!-- MODAL KONFIRMASI LOGOUT -->
+  <div id="logoutModal"
+       onclick="if (event.target === this) closeLogoutModal()"
+       class="fixed inset-0 z-50 hidden bg-slate-950/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-[#F2F3F7] rounded-[20px] w-full max-w-[350px] px-7 py-6 shadow-[0_12px_32px_rgba(15,23,42,0.28)] border border-white/80 text-center">
+      <div class="w-11 h-11 rounded-full bg-gradient-to-b from-[#6C92FA] to-[#567BF0] text-white mx-auto flex items-center justify-center mb-3.5 shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+        </svg>
+      </div>
+      <h3 class="text-[17px] font-bold text-slate-950 tracking-tight">
+        Konfirmasi Logout
+      </h3>
+      <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+        Apakah Anda yakin ingin logout dari akun Anda?, Anda perlu login kembali untuk mengakses sistem
+      </p>
+      <div class="mt-5 flex items-center justify-center gap-3 text-xs">
+        <button type="button" onclick="closeLogoutModal()"
+                class="min-w-[98px] px-5 py-2 rounded-xl bg-[#ECEEF2] hover:bg-slate-200/80 border border-[#6E8FF7] text-slate-900 font-medium transition cursor-pointer">
+          Batal
+        </button>
+        <a href="{{ url_for('login', logout=1) }}"
+           class="min-w-[98px] px-5 py-2 rounded-xl bg-gradient-to-r from-[#678EF9] to-[#5277E8] hover:opacity-95 text-white font-semibold shadow-[0_4px_12px_rgba(88,125,242,0.4)] transition inline-flex items-center justify-center">
+          Ya
+        </a>
       </div>
     </div>
-    {% endfor %}
   </div>
-{% endblock %}
+
+  <script>
+    // Toggle Sidebar
+    const toggleBtn = document.getElementById('toggleSidebar');
+    const sidebar = document.getElementById('sidebar');
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('hidden');
+    });
+
+    // Modal Konfirmasi Logout
+    function openLogoutModal() {
+      document.getElementById('logoutModal').classList.remove('hidden');
+    }
+
+    function closeLogoutModal() {
+      document.getElementById('logoutModal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLogoutModal();
+    });
+
+    // Filter Tab Notifikasi (Biru Cerah Figma #5D8BFF)
+    const tabs = document.querySelectorAll('.notif-tab');
+    const notifItems = document.querySelectorAll('.notif-item');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => {
+          t.className = 'notif-tab px-4 py-2 rounded-xl bg-[#F6F8FE] hover:bg-[#DCE5FB] border-2 border-transparent text-slate-700 font-medium transition cursor-pointer';
+        });
+        tab.className = 'notif-tab px-4 py-2 rounded-xl bg-[#5D8BFF] hover:bg-[#4A7AFF] border-2 border-[#E0EBFE] text-white font-semibold shadow-sm transition cursor-pointer';
+
+        const filter = tab.dataset.filter;
+        notifItems.forEach((item) => {
+          if (filter === 'all') {
+            item.classList.remove('hidden');
+          } else if (filter === 'unread') {
+            item.classList.toggle('hidden', item.dataset.unread !== 'true');
+          } else {
+            item.classList.toggle('hidden', item.dataset.kategori !== filter);
+          }
+        });
+      });
+    });
+
+    // Tandai Semua Dibaca
+    document.getElementById('markAllReadBtn').addEventListener('click', () => {
+      notifItems.forEach((item) => {
+        item.dataset.unread = 'false';
+        item.classList.remove('bg-[#EDF2FD]', 'border-[#C8D7FA]');
+        item.classList.add('bg-[#F6F8FE]', 'border-transparent');
+        const dot = item.querySelector('.unread-dot');
+        if (dot) dot.remove();
+      });
+      const headerDot = document.getElementById('headerDot');
+      if (headerDot) headerDot.classList.add('hidden');
+    });
+  </script>
+
+</body>
+</html>

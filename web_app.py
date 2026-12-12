@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, send_from_directory
 
 app = Flask(__name__)
 
@@ -146,14 +146,37 @@ def admin_absensi():
         daftar_absensi=DUMMY_ABSENSI
     )
 
-@app.route('/admin/absensi/<int:absensi_id>')
+@app.route('/admin/absensi/detail/<absensi_id>')
 def admin_absensi_detail(absensi_id):
-    info = next((a for a in DUMMY_ABSENSI if a['id'] == absensi_id), DUMMY_ABSENSI[0])
+    # Data contoh fallback (sesuaikan query SELECT dari PostgreSQL db_project jika tabel sesi/absensi sudah terhubung)
+    detail_absensi = {
+        'id': absensi_id,
+        'kelas': 'R.Lab 1',
+        'matkul': 'Design Thinking',
+        'dosen': 'Alya S.kom',
+        'tanggal': '12 April 2026',
+        'waktu': '08:00 - 10:00',
+        'jumlah_mahasiswa': 50
+    }
+
+    daftar_kehadiran = [
+        {'nim': 'A32033829', 'nama': 'Halena azal', 'tingkat': '1', 'status': 'Hadir', 'waktu': '08:40'},
+        {'nim': 'A3257496', 'nama': 'Alin imut', 'tingkat': '1', 'status': 'Tidak Hadir', 'waktu': '-'},
+        {'nim': 'A345274829', 'nama': 'Febriansyah', 'tingkat': '3', 'status': 'Hadir', 'waktu': '08:40'},
+        {'nim': 'A64728742', 'nama': 'Ikhsan', 'tingkat': '3', 'status': 'Hadir', 'waktu': '08:40'},
+        {'nim': 'A32033829', 'nama': 'Halena azal', 'tingkat': '1', 'status': 'Hadir', 'waktu': '08:40'},
+        {'nim': 'A64728742', 'nama': 'Ikhsan', 'tingkat': '3', 'status': 'Hadir', 'waktu': '08:40'},
+        {'nim': 'A64728742', 'nama': 'Halena azal', 'tingkat': '1', 'status': 'Hadir', 'waktu': '08:40'},
+        {'nim': 'A64728742', 'nama': 'Ikhsan', 'tingkat': '3', 'status': 'Hadir', 'waktu': '08:40'},
+        {'nim': 'A64728742', 'nama': 'Halena azal', 'tingkat': '1', 'status': 'Hadir', 'waktu': '08:40'},
+        {'nim': 'A64728742', 'nama': 'Ikhsan', 'tingkat': '3', 'status': 'Hadir', 'waktu': '08:40'},
+        {'nim': 'A64728742', 'nama': 'Halena azal', 'tingkat': '1', 'status': 'Hadir', 'waktu': '08:40'}
+    ]
+
     return render_template(
         'admin/absensi_detail.html',
-        active_page='absensi',
-        info=info,
-        detail_kehadiran=DUMMY_DETAIL_KEHADIRAN
+        detail_absensi=detail_absensi,
+        daftar_kehadiran=daftar_kehadiran
     )
 
 @app.route('/admin/notifikasi')
@@ -172,6 +195,22 @@ def dosen_beranda():
         'tidak_hadir': 2,
     }
     return render_template('dosen/beranda.html', active_page='beranda', stats=stats)
+
+@app.route('/dosen/beranda.css')
+def dosen_css():
+    return send_from_directory('templates/dosen', 'beranda.css')
+
+@app.route('/dosen/data_mahasiswa')
+def dosen_data_mahasiswa():
+    return render_template('dosen/data_mahasiswa.html', active_page='data_mahasiswa')
+
+@app.route('/dosen/detail_data_mahasiswa')
+def dosen_detail_mahasiswa():
+    return render_template('dosen/detail_data_mahasiswa.html', active_page='data_mahasiswa')
+
+@app.route('/dosen/absensi')
+def dosen_absensi():
+    return render_template('dosen/absensi.html', active_page='absensi')
 
 DUMMY_JADWAL_DOSEN = [
     {'hari': 'Senin', 'waktu': '08.00 - 10.30', 'matkul': 'Perancangan Basis Data', 'semester': '3', 'ruang': 'Lab. 1'},
@@ -194,8 +233,8 @@ def dosen_jadwal():
 def dosen_mahasiswa():
     return render_template('dosen/mahasiswa_list.html', active_page='mahasiswa', daftar_mahasiswa=DUMMY_MAHASISWA)
 
-@app.route('/dosen/absensi')
-def dosen_absensi():
+@app.route('/dosen/absensi_list')
+def dosen_absensi_list():
     return render_template('dosen/absensi_list.html', active_page='absensi', daftar_absensi=DUMMY_ABSENSI_DOSEN)
 
 @app.route('/kamera/live')
@@ -225,6 +264,22 @@ def pelaporan():
     if request.method == 'POST':
         terkirim = True
     return render_template('pelaporan.html', terkirim=terkirim)
+
+@app.route('/admin/lupa-password', methods=['GET', 'POST'])
+def lupa_password():
+    error = None
+    success = None
+    if request.method == 'POST':
+        email = request.form.get('email', '').strip()
+        if not email:
+            error = 'Silakan masukkan alamat email Anda.'
+        else:
+            success = f'Instruksi reset kata sandi telah dikirim ke {email}. Silakan periksa kotak masuk Anda.'
+    return render_template('admin/lupa_password.html', error=error, success=success)
+
+@app.route('/login/google')
+def login_google():
+    return redirect(url_for('login'))
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
